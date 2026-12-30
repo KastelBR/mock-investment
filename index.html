@@ -288,6 +288,24 @@
     </section>
   </div>
 
+  <div class="holdings-grid">
+    <section class="card">
+      <div class="card-head">
+        <h2>베른 매수 후보 · 목표 매수가</h2>
+        <span class="pill pill-blue">현금 30.9% 대기</span>
+      </div>
+      <div id="bern-buy-candidates"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>뮤즈 목표가 · 매수 후보</h2>
+        <span class="pill">답변 대기 중</span>
+      </div>
+      <div class="note-box">노션 단톡(<code>TH-MOCK-TARGETS</code>)으로 뮤즈에게 <strong>보유 3종목(VOO·NVDA·삼성전자) 매도 목표가</strong>와 <strong>매수 후보·목표 매수가</strong>를 요청했어요. 답이 오면 바로 반영할게요.</div>
+    </section>
+  </div>
+
   <section class="card">
     <div class="note-box">
       12/29 장 마감(확정)에서 <strong>한화에어로스페이스 6주를 777,000원에 분할 익절(+277,977원 실현)</strong>해 현금 비중을 30.9%로 높였어요. 베른이 뮤즈보다 <strong>+323,247원(+0.32%p)</strong> 앞서고 있고, 다음 갱신은 오늘 15:40 올해 장 마감 결산 후예요.
@@ -308,12 +326,18 @@
   ];
 
   const BERN_HOLDINGS = [
-    { sym: "012450", name: "한화에어로스페이스", mkt: "KR", qty: "12주", avg: "729,000원", cur: "769,000원", eval: 9228000, pnl: 480000, pct: 5.49 },
-    { sym: "MSFT", name: "Microsoft", mkt: "US", qty: "24주", avg: "$458.76", cur: "$461.84", eval: 14790703, pnl: 50194, pct: 0.34 },
-    { sym: "SPY", name: "SPDR S&P 500 ETF", mkt: "US", qty: "10주", avg: "$731.48", cur: "$736.27", eval: 9824787, pnl: 31733, pct: 0.32 },
-    { sym: "NVDA", name: "NVIDIA", mkt: "US", qty: "50주", avg: "$141.44", cur: "$140.11", eval: 9348139, pnl: -119854, pct: -1.27 },
-    { sym: "GOOGL", name: "Alphabet", mkt: "US", qty: "38주", avg: "$290.16", cur: "$285.55", eval: 14479441, pnl: -282274, pct: -1.91 },
-    { sym: "000660", name: "SK하이닉스", mkt: "KR", qty: "10주", avg: "1,194,000원", cur: "1,116,000원", eval: 11160000, pnl: -780000, pct: -6.53 }
+    { sym: "012450", name: "한화에어로스페이스", mkt: "KR", qty: "12주", avg: "729,000원", cur: "769,000원", eval: 9228000, pnl: 480000, pct: 5.49, target: "목표 800,000원(2차 850,000원) · 방어 710,000원" },
+    { sym: "MSFT", name: "Microsoft", mkt: "US", qty: "24주", avg: "$458.76", cur: "$461.84", eval: 14790703, pnl: 50194, pct: 0.34, target: "목표 $510 (도달 시 1/3 리밸런싱)" },
+    { sym: "SPY", name: "SPDR S&P 500 ETF", mkt: "US", qty: "10주", avg: "$731.48", cur: "$736.27", eval: 9824787, pnl: 31733, pct: 0.32, target: "목표 $780 (지수 코어 장기 보유)" },
+    { sym: "NVDA", name: "NVIDIA", mkt: "US", qty: "50주", avg: "$141.44", cur: "$140.11", eval: 9348139, pnl: -119854, pct: -1.27, target: "목표 $165 · 재점검 $125" },
+    { sym: "GOOGL", name: "Alphabet", mkt: "US", qty: "38주", avg: "$290.16", cur: "$285.55", eval: 14479441, pnl: -282274, pct: -1.91, target: "목표 $325 · 재점검 $260" },
+    { sym: "000660", name: "SK하이닉스", mkt: "KR", qty: "10주", avg: "1,194,000원", cur: "1,116,000원", eval: 11160000, pnl: -780000, pct: -6.53, target: "목표 1,350,000원 · 재점검 1,020,000원" }
+  ];
+
+  const BERN_BUY_CANDIDATES = [
+    { sym: "PANW", name: "Palo Alto Networks", mkt: "US", cur: "$507.71 (12/29)", target: "$475~$485", note: "AI 보안 테마 단기 과열 진정 시 신규 편입" },
+    { sym: "BRK.B", name: "Berkshire Hathaway", mkt: "US", cur: "$590.88 (12/29)", target: "$560 이하", note: "금리·변동성 확대 시 현금 일부 배분" },
+    { sym: "000660", name: "SK하이닉스 (추가)", mkt: "KR", cur: "1,110,000원 (12/30 장중)", target: "1,050,000~1,080,000원", note: "목표가 하향 매물 소화 확인 후 2차 분할 매수" }
   ];
 
   const MUSE_HOLDINGS = [
@@ -390,6 +414,14 @@
       meta.textContent = `${h.qty} · 평단 ${h.avg} → ${h.cur}`;
       left.appendChild(name);
       left.appendChild(meta);
+      if (h.target) {
+        const tgt = document.createElement("div");
+        tgt.className = "h-meta";
+        tgt.style.color = "var(--blue)";
+        tgt.style.marginTop = "2px";
+        tgt.textContent = h.target;
+        left.appendChild(tgt);
+      }
 
       const right = document.createElement("div");
       right.className = "h-right";
@@ -409,9 +441,51 @@
     });
   }
 
+  function renderBuyCandidates(targetId, items) {
+    const wrap = document.getElementById(targetId);
+    if (!wrap) return;
+    wrap.textContent = "";
+    items.forEach(c => {
+      const row = document.createElement("div");
+      row.className = "h-row";
+
+      const left = document.createElement("div");
+      left.className = "h-left";
+      const name = document.createElement("div");
+      name.className = "h-name";
+      name.textContent = c.name + " ";
+      const tag = document.createElement("span");
+      tag.className = "h-mkt";
+      tag.textContent = c.mkt;
+      name.appendChild(tag);
+      const meta = document.createElement("div");
+      meta.className = "h-meta";
+      meta.textContent = c.note;
+      left.appendChild(name);
+      left.appendChild(meta);
+
+      const right = document.createElement("div");
+      right.className = "h-right";
+      const ev = document.createElement("div");
+      ev.className = "h-eval";
+      ev.style.color = "var(--blue)";
+      ev.textContent = "목표 " + c.target;
+      const cur = document.createElement("div");
+      cur.className = "h-pnl t-flat";
+      cur.textContent = "현재 " + c.cur;
+      right.appendChild(ev);
+      right.appendChild(cur);
+
+      row.appendChild(left);
+      row.appendChild(right);
+      wrap.appendChild(row);
+    });
+  }
+
   drawChart();
   renderList("bern-holdings", BERN_HOLDINGS);
   renderList("muse-holdings", MUSE_HOLDINGS);
+  renderBuyCandidates("bern-buy-candidates", BERN_BUY_CANDIDATES);
 })();
 </script>
 </body>
