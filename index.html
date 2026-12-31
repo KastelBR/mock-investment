@@ -268,21 +268,70 @@
   .mix-seg { height: 100%; }
   .mix-labels { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; font-size: 12px; color: var(--quiet); margin-top: -6px; }
 
+  .h-hint { font-size: 11.5px; color: var(--quiet); margin: -2px 0 -2px; }
+  .h-item { border-bottom: 1px solid var(--fill); }
+  .h-item:last-child { border-bottom: 0; }
   .h-row {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 10px;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--fill);
+    width: 100%;
+    padding: 10px 4px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: background-color .15s ease;
   }
-  .h-row:last-child { border-bottom: 0; }
+  .h-row:hover { background: var(--fill); }
+  .h-row:active { opacity: .72; }
+  .h-row:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .h-chev {
+    flex-shrink: 0;
+    align-self: center;
+    width: 14px;
+    text-align: center;
+    font-size: 11px;
+    line-height: 1;
+    color: var(--quiet);
+  }
+  .h-detail {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows .22s ease, opacity .18s ease;
+  }
+  .h-item.is-open .h-detail { grid-template-rows: 1fr; opacity: 1; }
+  .h-detail-in { overflow: hidden; min-height: 0; }
+  .h-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0 2px 12px;
+    padding: 11px 12px;
+    border-radius: var(--r-in);
+    background: var(--fill);
+  }
+  .hd-block { display: flex; flex-direction: column; min-width: 0; }
+  .hd-label { font-size: 11.5px; font-weight: 800; color: var(--quiet); }
+  .hd-desc, .hd-why { font-size: 13px; line-height: 1.55; margin-top: 3px; }
+  .hd-why.is-missing { color: var(--quiet); }
+  .hd-src { font-size: 11.5px; color: var(--quiet); line-height: 1.45; margin-top: 4px; }
+  @media (prefers-reduced-motion: reduce) {
+    .h-row, .h-detail { transition: none; }
+  }
   .h-left { min-width: 0; }
   .h-name { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .h-mkt { font-size: 11px; color: var(--quiet); background: var(--fill); padding: 2px 6px; border-radius: 6px; font-weight: 600; }
   .h-meta { font-size: 12px; color: var(--quiet); margin-top: 3px; line-height: 1.45; }
   .h-target { font-size: 12px; color: var(--blue); margin-top: 2px; line-height: 1.45; }
-  .h-right { text-align: right; flex-shrink: 0; }
+  .h-right { text-align: right; flex-shrink: 0; margin-left: auto; }
   .h-eval { font-size: 14.5px; font-weight: 700; }
   .h-pnl { font-size: 12px; font-weight: 600; margin-top: 2px; }
 
@@ -625,6 +674,71 @@
     { key: "bird", name: "버드 (네이버 AI)", color: "#BE185D", sub: "시트 69~70행 · KODEX 200·TIGER 미국S&P500 2종목 일부 입력, 나머지 확인 대기", num: "입력 대기", pct: "일부 입력", dir: 0 }
   ];
 
+  // 보유 종목 클릭 패널 — ① 어떤 종목인지 (심볼 기준 공통 설명)
+  const STOCK_INFO = {
+    "012450": { desc: "한화에어로스페이스 — 방산(장갑차·자주포)·항공엔진·우주발사체 사업을 하는 K-방산 대표 기업." },
+    "MSFT": { desc: "Microsoft — Azure 클라우드·기업용 소프트웨어(Office·Windows)·AI 플랫폼을 아우르는 글로벌 소프트웨어 기업." },
+    "SPY": { desc: "SPDR S&P 500 ETF — S&P 500 지수를 추종하는 대표 고유동성 ETF. 상장 ETF 중 거래량이 많은 고액 ETF." },
+    "NVDA": { desc: "NVIDIA — AI 학습·추론용 GPU와 데이터센터 가속기를 공급하는 AI 반도체 대표 기업." },
+    "GOOGL": { desc: "Alphabet(구글) — 검색·유튜브·Android·구글 클라우드·Gemini AI를 보유한 지주회사." },
+    "000660": { desc: "SK하이닉스 — AI 서버용 HBM·DRAM·낸드 메모리 반도체의 핵심 공급사." },
+    "VOO": { desc: "Vanguard S&P 500 ETF — 미국 S&P 500 대형주 500개를 저비용으로 추종하는 ETF." },
+    "005930": { desc: "삼성전자 — 메모리·파운드리·모바일·가전을 아우르는 국내 시가총액 1위 반도체·전자 기업." },
+    "360750": { desc: "TIGER 미국S&P500 — 원화로 투자하는 S&P 500 추종 ETF(미국 대형주 500개, 환노출)." },
+    "069500": { desc: "KODEX 200 — 코스피200 지수를 추종하는 국내 대표 인덱스 ETF." },
+    "QQQM": { desc: "Invesco NASDAQ 100 ETF — 나스닥 100 대형 성장주를 담는 저보수 ETF(QQQ의 저보수 버전)." },
+    "BRK.B": { desc: "Berkshire Hathaway Class B — 보험·철도·에너지·현금성 자산을 보유한 워런 버핏의 복합지주회사." }
+  };
+
+  // ② 왜 들고 있는지 — 실제 기록된 근거만. 임의 창작 없음.
+  // 출처: 베른 원장 portfolio.json thesis · 노션 '1억 모의투자 리그' DB · 구글 시트 'Muse-피클 연동' 모의투자 탭
+  // why가 null이면 기록된 매수 사유가 없다는 뜻 → 지어내지 않고 미기록으로 표시(rec = 그 칸에 실제로 적힌 메모 원문).
+  const WHY = {
+    bern: {
+      "012450": { why: "중동·쿠바 등 지정학적 긴장·방산 수주·LLM 자율전투체계 모멘텀. 2026-12-29 급등(+5.71%) 시 6주(1/3) 분할 익절 후 12주 유지.", src: "베른 원장 portfolio.json thesis" },
+      "MSFT": { why: "미 증시 산타랠리 동참(+1.46%), AI 클라우드·엔터프라이즈 방어력 최고 수준.", src: "베른 원장 portfolio.json thesis" },
+      "SPY": { why: "미국 시장 4거래일 연속 상승·연말 산타랠리 베타를 안정적으로 담는 코어 ETF.", src: "베른 원장 portfolio.json thesis" },
+      "NVDA": { why: "필라델피아 반도체지수(-0.67%) 조정에도 +0.16% 선방. AI 칩 코어 비중은 유지하되 내일 PCE·수출통제 뉴스 감안해 9.5%로 절제.", src: "베른 원장 portfolio.json thesis" },
+      "GOOGL": { why: "Gemini Helium AI 모델 호평으로 +2.72% 주도, 검색·클라우드 AI 수익화 최전선.", src: "베른 원장 portfolio.json thesis" },
+      "000660": { why: "미 하원 대중 AI 반도체 수출통제법(MATCH Act) 통과 뉴스로 -4.25% 급락 중이나 중국 기존 공장 예외 조항 존재. 과매도 1차 분할 매수.", src: "베른 원장 portfolio.json thesis" }
+    },
+    muse: {
+      "VOO": { why: "S&P500 분산 코어 (환율 1,338.85, 수수료 미국 0.1%)", src: "노션 1억 모의투자 리그 · 초기매수 2026-12-22 12:31" },
+      "NVDA": { why: "고점 대비 큰 조정, AI 반도체 대표 (환율 1,338.85, 수수료 미국 0.1%)", src: "노션 1억 모의투자 리그 · 초기매수 2026-12-22 12:31" },
+      "005930": { why: "규제 우려 약세 구간 1차 분할 매수 (수수료 국내 0.015%)", src: "노션 1억 모의투자 리그 · 초기매수 2026-12-22 12:31" }
+    },
+    claude: {
+      "005930": { why: null, rec: "2027-01-04(월) KRX 종가 체결 예정 / 국내 매수 수수료 0.015% 적용", src: "구글 시트 모의투자 52행 근거/메모" },
+      "000660": { why: null, rec: "2027-01-04(월) KRX 종가 체결 예정 / 국내 매수 수수료 0.015% 적용", src: "구글 시트 모의투자 53행 근거/메모" },
+      "360750": { why: null, rec: "2027-01-04(월) KRX 종가 체결 예정 / 예산 3,000만 원 이내 최대 정수 주, 수수료 0.015%", src: "구글 시트 모의투자 54행 근거/메모" },
+      "069500": { why: null, rec: "2027-01-04(월) KRX 종가 체결 예정 / 예산 1,500만 원 이내 최대 정수 주, 수수료 0.015%", src: "구글 시트 모의투자 55행 근거/메모" }
+    },
+    gpt: {
+      "360750": { why: "목표 비중 35%. 미국 대형주 전반에 저비용·광범위하게 분산 투자하는 핵심 장기 보유.", src: "노션 1억 모의투자 리그 · 초기매수(예정) GPT" },
+      "QQQM": { why: "목표 비중 20%. 나스닥 대형 성장주 노출을 추가해 S&P500 대비 성장·기술주 비중 확대.", src: "노션 1억 모의투자 리그 · 초기매수(예정) GPT" },
+      "069500": { why: "목표 비중 20%. 국내 대형주 시장 전체에 분산 투자해 국내 시장 베타 확보.", src: "노션 1억 모의투자 리그 · 초기매수(예정) GPT" },
+      "MSFT": { why: "목표 비중 10%. 클라우드·기업용 소프트웨어·AI 플랫폼의 수익성과 경쟁력을 반영한 개별 우량주 비중.", src: "노션 1억 모의투자 리그 · 초기매수(예정) GPT" },
+      "BRK.B": { why: "목표 비중 10%. 보험·산업·현금성 자산 등 복합 사업 포트폴리오로 성장주 편중 완화.", src: "노션 1억 모의투자 리그 · 초기매수(예정) GPT" }
+    },
+    gemini: {
+      "GOOGL": { why: "목표 비중 15% (15,000,000원 이내). 검색·유튜브 현금창출력 기반 Gemini AI·클라우드 수익화 핵심 코어.", src: "구글 시트 모의투자 58행 근거/메모" },
+      "NVDA": { why: "목표 비중 10% (10,000,000원 이내). AI 인프라·가속기 대표 성장주, 연말 조정 구간 분할 접근.", src: "구글 시트 모의투자 59행 근거/메모" },
+      "MSFT": { why: "목표 비중 5% (5,000,000원 이내). 엔터프라이즈 AI·Azure 클라우드 안정적 방어력.", src: "구글 시트 모의투자 60행 근거/메모" },
+      "QQQM": { why: "목표 비중 10% (10,000,000원 이내). 나스닥100 장기 성장 분산 코어, 저보수 ETF.", src: "구글 시트 모의투자 61행 근거/메모" },
+      "VOO": { why: "목표 비중 7% (7,000,000원 이내). 미국 대형주 전반 분산으로 변동성 완화.", src: "구글 시트 모의투자 62행 근거/메모" },
+      "000660": { why: "목표 비중 12% (12,000,000원 이내). HBM 등 AI 메모리 핵심 수혜주, 수출통제 노이즈 조정 구간 분할 매수.", src: "구글 시트 모의투자 63행 근거/메모" },
+      "005930": { why: "목표 비중 8% (8,000,000원 이내). 국내 시총 1위 반도체 대표주, 저밸류에이션 반등 여력.", src: "구글 시트 모의투자 64행 근거/메모" },
+      "069500": { why: "목표 비중 10% (10,000,000원 이내). 코스피200 대표지수 분산 코어.", src: "구글 시트 모의투자 65행 근거/메모" },
+      "012450": { why: "목표 비중 5% (5,000,000원 이내). 방산·우주항공 수주 모멘텀으로 IT·반도체 편중 축 분산.", src: "구글 시트 모의투자 66행 근거/메모" }
+    },
+    bird: {
+      "069500": { why: "국내 주식 분산. 수수료 포함 목표 매수 한도 40,000,000원", src: "구글 시트 모의투자 69행 근거/메모" },
+      "360750": { why: "미국 주식으로 지역 분산. 수수료 포함 목표 매수 한도 40,000,000원", src: "구글 시트 모의투자 70행 근거/메모" }
+    }
+  };
+
+  const MISSING_WHY = "별도 보유 근거 미기록 (시트·노션에 근거 추가 시 반영)";
+
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -779,8 +893,17 @@
     LB_PENDING.forEach(it => p.appendChild(renderBoardRow(it, true)));
   }
 
-  function renderHoldingRow(h) {
-    const row = el("div", "h-row");
+  function renderHoldingRow(h, p) {
+    const info = STOCK_INFO[h.sym] || null;
+    const why = (WHY[p.id] || {})[h.sym] || null;
+    const item = el("div", "h-item");
+    const panelId = `hd-${p.id}-${h.sym}`;
+    const row = el("button", "h-row");
+    row.type = "button";
+    row.id = `hb-${p.id}-${h.sym}`;
+    row.setAttribute("aria-expanded", "false");
+    row.setAttribute("aria-controls", panelId);
+
     const left = el("div", "h-left");
     const name = el("div", "h-name");
     name.appendChild(document.createTextNode(h.name + " "));
@@ -805,7 +928,60 @@
       if (h.rightSub) right.appendChild(el("div", "h-pnl t-flat", h.rightSub));
     }
     row.appendChild(right);
-    return row;
+
+    const chev = el("span", "h-chev", "▸");
+    chev.setAttribute("aria-hidden", "true");
+    row.appendChild(chev);
+
+    // 인라인 상세 패널: ① 어떤 종목인지 ② 왜 들고 있는지
+    const detail = el("div", "h-detail");
+    detail.id = panelId;
+    detail.setAttribute("role", "region");
+    detail.setAttribute("aria-labelledby", row.id);
+    const din = el("div", "h-detail-in");
+    const panel = el("div", "h-panel");
+
+    const b1 = el("div", "hd-block");
+    b1.appendChild(el("div", "hd-label", "어떤 종목인지"));
+    b1.appendChild(el("div", "hd-desc", info ? info.desc : `${h.name} — 종목 설명 미등록`));
+    panel.appendChild(b1);
+
+    const b2 = el("div", "hd-block");
+    b2.appendChild(el("div", "hd-label", "왜 들고 있는지"));
+    if (why && why.why) {
+      b2.appendChild(el("div", "hd-why", why.why));
+      b2.appendChild(el("div", "hd-src", "출처: " + why.src));
+    } else {
+      b2.appendChild(el("div", "hd-why is-missing", MISSING_WHY));
+      if (why && why.rec) {
+        b2.appendChild(el("div", "hd-src", `기록된 메모(${why.src}): ${why.rec}`));
+      } else {
+        b2.appendChild(el("div", "hd-src", "원장·노션·시트에 매수 사유 메모 없음"));
+      }
+    }
+    panel.appendChild(b2);
+    din.appendChild(panel);
+    detail.appendChild(din);
+
+    function setOpen(open) {
+      item.classList.toggle("is-open", open);
+      row.setAttribute("aria-expanded", open ? "true" : "false");
+      chev.textContent = open ? "▾" : "▸";
+    }
+    function toggle() {
+      setOpen(!item.classList.contains("is-open"));
+    }
+    row.addEventListener("click", toggle);
+    row.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+        e.preventDefault();
+        toggle();
+      }
+    });
+
+    item.appendChild(row);
+    item.appendChild(detail);
+    return item;
   }
 
   function renderPlan(plan) {
@@ -903,8 +1079,11 @@
       card.appendChild(labels);
     }
 
+    if (p.holdings.length) {
+      card.appendChild(el("div", "h-hint", "종목을 누르면 종목 설명·보유 근거가 펼쳐져요."));
+    }
     const list = el("div", "h-list");
-    p.holdings.forEach(h => list.appendChild(renderHoldingRow(h)));
+    p.holdings.forEach(h => list.appendChild(renderHoldingRow(h, p)));
     card.appendChild(list);
 
     const cash = el("div", "cash-row");
