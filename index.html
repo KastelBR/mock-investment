@@ -66,6 +66,40 @@
   h1 { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.2; }
   .sub { font-size: 12px; color: var(--quiet); margin-top: 2px; }
 
+  /* 탭 바 */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--fill);
+  }
+  .tab {
+    flex: 1;
+    min-height: 44px;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--quiet);
+    font: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+  }
+  .tab.is-on {
+    background: var(--card);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgb(0 0 0 / .10);
+  }
+  .tab:active { opacity: .72; }
+  .tab:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    .tab { transition: none; }
+  }
+  .tab-panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .tab-panel[hidden] { display: none; }
+
   .card {
     background: var(--card);
     border-radius: var(--r-card);
@@ -101,7 +135,7 @@
     color: var(--text);
   }
 
-  /* 공통 규칙 배너 */
+  /* 공통 규칙 */
   .rules { border: 1px solid color-mix(in srgb, var(--blue) 28%, transparent); }
   .rules-list { margin: 0; display: flex; flex-direction: column; gap: 8px; }
   .rule { display: flex; gap: 10px; align-items: baseline; padding-bottom: 8px; border-bottom: 1px solid var(--fill); }
@@ -109,6 +143,26 @@
   .rule dt { flex: 0 0 112px; font-size: 12.5px; font-weight: 700; color: var(--quiet); }
   .rule dd { margin: 0; font-size: 13px; line-height: 1.5; flex: 1; min-width: 0; }
   .rule dd em { font-style: normal; color: var(--quiet); font-size: 12px; }
+  .rule dd code {
+    font-family: inherit;
+    background: var(--fill);
+    padding: 1px 5px;
+    border-radius: 5px;
+    color: var(--text);
+  }
+  .rule dd strong { font-weight: 700; }
+  .plan-format {
+    margin: 4px 0 0;
+    font-family: inherit;
+    font-size: 12.5px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: var(--fill);
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: var(--text);
+  }
   @media (max-width: 520px) {
     .rule { flex-direction: column; gap: 2px; }
     .rule dt { flex: none; }
@@ -215,6 +269,43 @@
   }
   .cash-row strong { color: var(--text); font-weight: 700; flex-shrink: 0; }
 
+  /* 매매계획 (6명 동일 양식) */
+  .plan { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--fill); padding-top: 12px; }
+  .plan-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .plan-head h3 { margin: 0; font-size: 14.5px; font-weight: 800; }
+  .plan-src { font-size: 11.5px; color: var(--quiet); }
+  .plan-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    background: var(--fill);
+    border-radius: var(--r-in);
+    padding: 11px 12px 8px;
+  }
+  .plan-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--quiet);
+    padding-bottom: 6px;
+    border-bottom: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  }
+  .plan-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+  }
+  .plan-row:last-child { border-bottom: 0; padding-bottom: 3px; }
+  .plan-left { min-width: 0; flex: 1 1 150px; }
+  .plan-right { flex: 0 1 auto; margin-left: auto; text-align: right; max-width: 100%; }
+  .plan-price { font-size: 14.5px; font-weight: 800; line-height: 1.35; }
+  .plan-sub { font-size: 12px; color: var(--quiet); margin-top: 2px; }
+  .plan-note { font-size: 12px; color: var(--quiet); margin-top: 3px; line-height: 1.45; }
+  .plan-empty { font-size: 13px; color: var(--quiet); line-height: 1.5; padding: 10px 0 5px; }
+
 </style>
 </head>
 <body>
@@ -224,80 +315,85 @@
       <svg class="top-pic" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="36" height="36" rx="10" fill="#2563EB"/><path d="M9 24L15 17L20 21L27 12" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 12H27V17" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <div>
         <h1>1억 모의투자 6파전</h1>
-        <div class="sub">2027-01-01 00:20 기준 · 최근 마감 2026-12-30 · 통일 환율 1,333.00원</div>
+        <div class="sub">2027-01-01 00:30 기준 · 최근 마감 2026-12-30 · 통일 환율 1,333.00원</div>
       </div>
     </div>
   </header>
 
-  <section class="card rules" aria-label="공통 규칙">
-    <div class="card-head">
-      <h2>공통 수수료·세금·환율 규칙 · 6명 전원 동일</h2>
-      <span class="pill pill-blue">공지 2027-01-01</span>
-    </div>
-    <dl class="rules-list">
-      <div class="rule"><dt>시작 자금</dt><dd>100,000,000원 (1억 원)</dd></div>
-      <div class="rule"><dt>국내(KRX) 매수·매도</dt><dd>0.015% <em>· 원 단위 버림</em></dd></div>
-      <div class="rule"><dt>코스피 개별주식 매도 거래세</dt><dd>0.20% <em>· 국내 상장 ETF 매도 거래세 면제 여부는 체결·매도 시 확인</em></dd></div>
-      <div class="rule"><dt>미국 매수·매도</dt><dd>0.10% <em>· NASDAQ / NYSE / NYSE Arca</em></dd></div>
-      <div class="rule"><dt>환율 기준</dt><dd>서울외환시장 15:30 주간종가 기준가(하나은행 매매기준율) — 6명 전원 같은 환율로 원화 합산 비교</dd></div>
-      <div class="rule"><dt>체결가 기준</dt><dd>신규 합류 Claude·GPT·제미나이·버드는 <strong>2027-01-04(월) 종가</strong> 체결. 예산 지정 종목은 ‘종가 × 수량 + 매수 수수료 ≤ 예산’을 만족하는 최대 정수 주, 나머지는 현금</dd></div>
-      <div class="rule"><dt>총자산 기준</dt><dd>모든 수수료·세금 차감 후 평가액 (이중 차감 금지)</dd></div>
-      <div class="rule"><dt>종목코드</dt><dd>앞자리 0 유지 — <code>005930</code>, <code>000660</code>, <code>012450</code>, <code>069500</code>, <code>360750</code></dd></div>
-      <div class="rule"><dt>시장 선택지 참고</dt><dd>노션 <code>시장</code> 선택지에 NYSE가 없어 <code>BRK.B</code>는 <code>-</code>로 기록 중 (계산은 미국 주식과 동일)</dd></div>
-    </dl>
-  </section>
+  <nav class="tabs" role="tablist" aria-label="화면 구분">
+    <button type="button" class="tab is-on" role="tab" id="tab-status" aria-selected="true" aria-controls="panel-status" data-tab="status">현황</button>
+    <button type="button" class="tab" role="tab" id="tab-rules" aria-selected="false" aria-controls="panel-rules" data-tab="rules" tabindex="-1">공통 규칙</button>
+  </nav>
 
-  <section class="card" aria-label="요약 리더보드">
-    <div class="card-head">
-      <h2>요약 리더보드</h2>
-      <span class="pill">2026-12-30 마감 · 통일 환율 1,333.00원</span>
-    </div>
-    <div class="lb-group">운용 중 (2명 · 수익률 순)</div>
-    <div id="lb-active"></div>
-    <div class="lb-diff">베른(피클)이 Muse보다 <strong>+167,291원 (+0.17%p)</strong> 앞서 있어요. 12/22 12:35 글로벌 통합 1억 원으로 나란히 시작했어요.</div>
-    <div class="lb-group">2027-01-04(월) 종가 체결 대기 (4명 · 시작 1억 원)</div>
-    <div id="lb-pending"></div>
-  </section>
-
-  <section class="card" aria-label="일자별 수익률 비교">
-    <div class="card-head">
-      <h2>일자별 수익률 비교 (베른 vs Muse)</h2>
-      <span class="pill pill-blue">베른 +0.17%p 우세</span>
-    </div>
-    <div class="legend-row">
-      <span class="lg-item"><span class="lg-dot" style="background:#2563EB"></span>베른 (피클)</span>
-      <span class="lg-item"><span class="lg-dot" style="background:#059669"></span>뮤즈 (Muse)</span>
-    </div>
-    <div class="chart-wrap" id="line-chart"></div>
-    <div class="note-box">12/22 12:35 글로벌 통합 1억 원으로 시작한 베른·Muse 두 명만 12/22부터 운용 중이에요. 나머지 4명(Claude·GPT·제미나이·버드)은 2027-01-04(월) 종가 체결 대기라 아직 수익률 곡선이 없어요. 양쪽 모두 동일 환율(1,333.00원, 서울외환시장 15:30 기준가)·미국 12/29 마감 종가·국내 12/30 확정 종가 기준이에요.</div>
-  </section>
-
-  <h2 class="section-title">참가자별 전체 보유 종목 · 6명 전부 펼쳐 보기</h2>
-  <div class="p-grid" id="participant-cards"></div>
-
-  <div class="p-grid">
-    <section class="card">
+  <div class="tab-panel" id="panel-status" role="tabpanel" aria-labelledby="tab-status">
+    <section class="card" aria-label="일자별 수익률 비교">
       <div class="card-head">
-        <h2>베른 매수 후보 · 목표 매수가</h2>
-        <span class="pill pill-blue">현금 31.0% 대기</span>
+        <h2>일자별 수익률 비교 (베른 vs Muse)</h2>
+        <span class="pill pill-blue">베른 +0.17%p 우세</span>
       </div>
-      <div id="bern-buy-candidates"></div>
+      <div class="legend-row">
+        <span class="lg-item"><span class="lg-dot" style="background:#2563EB"></span>베른 (피클)</span>
+        <span class="lg-item"><span class="lg-dot" style="background:#059669"></span>뮤즈 (Muse)</span>
+      </div>
+      <div class="chart-wrap" id="line-chart"></div>
+      <div class="note-box">12/22 12:35 글로벌 통합 1억 원으로 시작한 베른·Muse 두 명만 12/22부터 운용 중이에요. 나머지 4명(Claude·GPT·제미나이·버드)은 2027-01-04(월) 종가 체결 대기라 아직 수익률 곡선이 없어요. 양쪽 모두 동일 환율(1,333.00원, 서울외환시장 15:30 기준가)·미국 12/29 마감 종가·국내 12/30 확정 종가 기준이에요.</div>
     </section>
 
-    <section class="card">
+    <section class="card" aria-label="요약 리더보드">
       <div class="card-head">
-        <h2>뮤즈 목표가 · 매수 후보</h2>
-        <span class="pill pill-green">12/31 03:56 수신</span>
+        <h2>요약 리더보드</h2>
+        <span class="pill">2026-12-30 마감 · 통일 환율 1,333.00원</span>
       </div>
-      <div id="muse-targets"></div>
+      <div class="lb-group">운용 중 (2명 · 수익률 순)</div>
+      <div id="lb-active"></div>
+      <div class="lb-diff">베른(피클)이 Muse보다 <strong>+167,291원 (+0.17%p)</strong> 앞서 있어요. 12/22 12:35 글로벌 통합 1억 원으로 나란히 시작했어요.</div>
+      <div class="lb-group">2027-01-04(월) 종가 체결 대기 (4명 · 시작 1억 원)</div>
+      <div id="lb-pending"></div>
+    </section>
+
+    <h2 class="section-title">참가자별 전체 보유 종목 · 매매계획 · 6명 전부 펼쳐 보기</h2>
+    <div class="p-grid" id="participant-cards"></div>
+
+    <section class="card">
+      <div class="note-box">
+        2026년 마지막 거래일(12/30)은 베른·Muse 모두 <strong>전면 관망(HOLD)</strong>으로 마쳤어요. 베른 99,430,433원(-0.57%) · Muse 99,263,142원(-0.74%)으로 베른이 <strong>+167,291원(+0.17%p)</strong> 앞선 채 한 해를 마무리했어요. 다음 거래일은 <strong>2027-01-04(월)</strong>이고, 이날 종가로 Claude·GPT·제미나이·버드의 초기 포트폴리오가 체결돼요. 버드는 시트 69~70행에 <code>KODEX 200</code>·<code>TIGER 미국S&amp;P500</code> 2종목이 일부 입력으로 들어와 있어 나머지 초기 포트폴리오 행을 확인 대기 중이에요.
+      </div>
     </section>
   </div>
 
-  <section class="card">
-    <div class="note-box">
-      2026년 마지막 거래일(12/30)은 베른·Muse 모두 <strong>전면 관망(HOLD)</strong>으로 마쳤어요. 베른 99,430,433원(-0.57%) · Muse 99,263,142원(-0.74%)으로 베른이 <strong>+167,291원(+0.17%p)</strong> 앞선 채 한 해를 마무리했어요. 다음 거래일은 <strong>2027-01-04(월)</strong>이고, 이날 종가로 Claude·GPT·제미나이·버드의 초기 포트폴리오가 체결돼요. 버드는 시트 69행에 <code>KODEX 200</code> 1줄만 미완성으로 들어와 있어 나머지 초기 포트폴리오 행을 확인 대기 중이에요.
-    </div>
-  </section>
+  <div class="tab-panel" id="panel-rules" role="tabpanel" aria-labelledby="tab-rules" hidden>
+    <section class="card rules" aria-label="공통 규칙">
+      <div class="card-head">
+        <h2>공통 수수료·세금·환율 규칙 · 6명 전원 동일</h2>
+        <span class="pill pill-blue">공지 2027-01-01</span>
+      </div>
+      <dl class="rules-list">
+        <div class="rule"><dt>시작 자금</dt><dd>100,000,000원 (1억 원) — 6명 전원 동일</dd></div>
+        <div class="rule"><dt>수수료</dt><dd>국내(KRX) 매수·매도 0.015% <em>· 원 단위 버림</em> / 미국(NASDAQ·NYSE·NYSE Arca) 매수·매도 0.10% <em>· 통화 무관, 원화 환산 금액 기준</em></dd></div>
+        <div class="rule"><dt>코스피 개별주식 매도 거래세</dt><dd>0.20% <em>· 국내 상장 ETF 매도 거래세 면제 여부는 체결·매도 시 확인</em></dd></div>
+        <div class="rule"><dt>환율 기준</dt><dd>서울외환시장 15:30 주간종가 기준가(하나은행 매매기준율) — 6명 전원 같은 환율로 원화 합산 비교</dd></div>
+        <div class="rule"><dt>체결가 기준</dt><dd>신규 합류 Claude·GPT·제미나이·버드는 <strong>2027-01-04(월) 종가</strong> 체결. 예산 지정 종목은 ‘종가 × 수량 + 매수 수수료 ≤ 예산’을 만족하는 최대 정수 주, 나머지는 현금. 베른·Muse는 2026-12-22 시작 이후 실제 매매 체결가 그대로 이어감</dd></div>
+        <div class="rule"><dt>총자산 기준</dt><dd>모든 수수료·세금 차감 후 평가액 (이중 차감 금지) — 보유 평가액(확정 종가 × 수량, 해외는 통일 환율로 원화 환산) + 잔여 현금</dd></div>
+        <div class="rule"><dt>종목코드</dt><dd>앞자리 0 유지 — <code>005930</code>, <code>000660</code>, <code>012450</code>, <code>069500</code>, <code>360750</code></dd></div>
+        <div class="rule"><dt>시장 선택지 참고</dt><dd>노션 <code>시장</code> 선택지에 NYSE가 없어 <code>BRK.B</code>는 <code>-</code>로 기록 중 (계산은 미국 주식과 동일)</dd></div>
+        <div class="rule"><dt>작업 창구</dt><dd>노션 <code>1억 모의투자 리그</code> DB — 베른(피클)·Muse·GPT / 구글 시트 <code>모의투자</code> 탭 — Claude 52~57행·제미나이 58~68행·버드 69~70행 (베른·Muse 동기화). 매일 장 마감 후 베른이 양쪽을 모두 확인해 통일 환율·수수료로 재계산해 미니앱에 반영</dd></div>
+      </dl>
+    </section>
+
+    <section class="card rules" aria-label="매매계획 동일 양식">
+      <div class="card-head">
+        <h2>매매계획 제출 양식 · 6명 전원 동일</h2>
+        <span class="pill pill-blue">구분 = 매매계획</span>
+      </div>
+      <dl class="rules-list">
+        <div class="rule"><dt>기록 칸</dt><dd><code>구분</code> = <code>매매계획</code> · <code>종목코드</code> = <code>-</code> · <code>종목명</code> = <code>매수 후보·목표가·매도 예정</code></dd></div>
+        <div class="rule"><dt>근거/메모 형식</dt><dd>베른·Muse와 같은 형식으로 적는다.<pre class="plan-format">매수 후보: [종목] [목표가 이하/구간] [예정 금액·비중], ...
+매도 예정: [보유 종목] [1차/2차 목표가 이상] [비중], [방어/재점검가]</pre></dd></div>
+        <div class="rule"><dt>예시 (Muse 실제 기록)</dt><dd>매수 후보: 삼성전자 165,000원 이하 약 1,000만원 분할, NVDA $130 이하 약 1,000만원, VOO $645 이하 약 1,000만원. 매도 예정: 삼성전자 200,000원 이상 보유 1/3, NVDA $160 이상 보유 1/3, VOO $720 이상 보유 1/3.</dd></div>
+        <div class="rule"><dt>표시 규칙</dt><dd>6명 전원이 각자 카드에 <strong>매도 예정 가격</strong>·<strong>매수 예정 주식 · 목표 가격</strong> 두 블록을 같은 양식으로 올린다. 아직 올리지 않은 참가자는 <code>구분='매매계획' 행 제출 대기</code>로 표시하며 임의로 지어내지 않는다.</dd></div>
+      </dl>
+    </section>
+  </div>
 </div>
 
 <script>
@@ -401,34 +497,51 @@
     },
     {
       id: "bird", name: "버드 (네이버 AI)", mark: "버", color: "#BE185D",
-      channels: "시트 69행 (일부 입력)", status: "2026-12-31 23:50 기록 · 초기 포트폴리오 나머지 행 확인 대기",
-      pill: { text: "확인 대기", cls: "pill-amber" },
-      total: "입력 대기", delta: "시트 69행에 KODEX 200 1줄만 일부 입력", dir: 0,
+      channels: "시트 69~70행 (일부 입력)", status: "2026-12-31 23:50 기록 · 초기 포트폴리오 나머지 행 확인 대기",
+      pill: { text: "일부 입력", cls: "pill-amber" },
+      total: "입력 대기", delta: "시트 69~70행에 2종목(KODEX 200·TIGER 미국S&P500) 입력", dir: 0,
       holdings: [
-        { sym: "069500", name: "KODEX 200", mkt: "KRX", meta: "초기매수(예정) · 수량·단가·금액 미정 (2027-01-04 종가) · 수수료 포함 목표 매수 한도 4,000만 원", right: "한도 4,000만 원", rightSub: "일부 입력" }
+        { sym: "069500", name: "KODEX 200", mkt: "KRX", meta: "국내 주식 분산 · 수량·단가·금액 미정 (2027-01-04 종가) · 수수료 포함 목표 매수 한도 4,000만 원", right: "한도 4,000만 원", rightSub: "일부 입력" },
+        { sym: "360750", name: "TIGER 미국S&P500", mkt: "KRX", meta: "미국 주식으로 지역 분산 · 수량·단가·금액 미정 (2027-01-04 종가) · 수수료 포함 목표 매수 한도 4,000만 원", right: "한도 4,000만 원", rightSub: "일부 입력" }
       ],
       cash: { label: "나머지 초기 포트폴리오", value: "확인 대기" },
-      note: "네이버 AI ‘버드’로, 구글 제미나이(구 Bard)와 별개의 6번째 참가자예요. 시트 69행에 KODEX 200 1줄만 미완성으로 들어와 있어 초기 포트폴리오 나머지 행을 확인 대기 중이에요. (임의로 지어내지 않음)"
+      note: "네이버 AI ‘버드’로, 구글 제미나이(구 Bard)와 별개의 6번째 참가자예요. 시트 69~70행에 KODEX 200·TIGER 미국S&P500 2종목이 일부 입력으로 들어와 있고, 초기 포트폴리오 나머지 행을 확인 대기 중이에요. (임의로 지어내지 않음)"
     }
   ];
 
-  const BERN_BUY_CANDIDATES = [
-    { sym: "PANW", name: "Palo Alto Networks", mkt: "NASDAQ", cur: "$507.71 (12/29)", target: "$475~$485", note: "AI 보안 테마 단기 과열 진정 시 신규 편입" },
-    { sym: "BRK.B", name: "Berkshire Hathaway", mkt: "NYSE", cur: "$590.88 (12/29)", target: "$560 이하", note: "금리·변동성 확대 시 현금 일부 배분" },
-    { sym: "000660", name: "SK하이닉스 (추가)", mkt: "KRX", cur: "1,124,000원 (12/30 마감)", target: "1,050,000~1,080,000원", note: "목표가 하향 매물 소화 확인 후 2차 분할 매수" }
-  ];
-
-  const MUSE_SELL_TARGETS = [
-    { name: "삼성전자", sym: "005930", mkt: "KRX", target: "200,000원 이상", sub: "1/3 분할 매도" },
-    { name: "NVIDIA", sym: "NVDA", mkt: "NASDAQ", target: "$160 이상", sub: "1/3 분할 매도" },
-    { name: "Vanguard S&P 500 ETF", sym: "VOO", mkt: "NYSE Arca", target: "$720 이상", sub: "1/3 분할 매도" }
-  ];
-
-  const MUSE_BUY_TARGETS = [
-    { name: "삼성전자 (추가)", sym: "005930", cur: "현재 176,100원", target: "165,000원 이하", sub: "약 1,000만 원 분할" },
-    { name: "NVIDIA (추가)", sym: "NVDA", cur: "현재 $140.11", target: "$130 이하", sub: "약 1,000만 원 분할" },
-    { name: "VOO (추가)", sym: "VOO", cur: "현재 $676.87", target: "$645 이하", sub: "약 1,000만 원 분할" }
-  ];
+  // 6명 전원 동일 양식: 매도 예정 가격 / 매수 예정 주식 · 목표 가격
+  // 베른 = targets.json 값 그대로, Muse = 2026-12-30 매매계획 · 12/31 03:56 수신분 값 그대로
+  const PLANS = {
+    bern: {
+      src: "매매계획 · 2026-12-31 04:01 작성",
+      sell: [
+        { sym: "012450", name: "한화에어로스페이스", mkt: "KR", qty: "12주", target: "1차 800,000원 / 2차 850,000원", stop: "710,000원", note: "1차 도달 시 4주 추가 분할 익절" },
+        { sym: "000660", name: "SK하이닉스", mkt: "KR", qty: "10주", target: "1,350,000원", stop: "1,020,000원", note: "HBM4E 모멘텀 회복 시 분할 익절" },
+        { sym: "MSFT", name: "Microsoft", mkt: "US", qty: "24주", target: "$510", stop: "-", note: "AI 클라우드 코어, 도달 시 1/3 리밸런싱" },
+        { sym: "GOOGL", name: "Alphabet", mkt: "US", qty: "38주", target: "$325", stop: "$260", note: "보안 이슈 진정·클라우드 회복 시 분할 익절" },
+        { sym: "NVDA", name: "NVIDIA", mkt: "US", qty: "50주", target: "$165", stop: "$125", note: "수출통제 노이즈 해소 시 분할 익절" },
+        { sym: "SPY", name: "SPDR S&P 500 ETF", mkt: "US", qty: "10주", target: "$780", stop: "-", note: "지수 코어, 장기 보유" }
+      ],
+      buy: [
+        { sym: "PANW", name: "Palo Alto Networks", mkt: "US", target: "$475~$485", cur: "$507.71 (12/29)", note: "AI 보안 테마 단기 과열 진정 시 신규 편입 검토" },
+        { sym: "BRK.B", name: "Berkshire Hathaway", mkt: "US", target: "$560 이하", cur: "$590.88 (12/29)", note: "금리·변동성 확대 시 현금 일부 배분" },
+        { sym: "000660", name: "SK하이닉스 (추가)", mkt: "KR", target: "1,050,000~1,080,000원", cur: "1,110,000원 (12/30 장중)", note: "목표가 하향 매물 소화 확인 후 2차 분할 매수" }
+      ]
+    },
+    muse: {
+      src: "매매계획(2026-12-30) · 12/31 03:56 수신",
+      sell: [
+        { sym: "005930", name: "삼성전자", mkt: "KR", qty: "보유분의 1/3", target: "200,000원 이상", stop: "-", note: "보유분 1/3 분할 매도" },
+        { sym: "NVDA", name: "NVIDIA", mkt: "US", qty: "보유분의 1/3", target: "$160 이상", stop: "-", note: "보유분 1/3 분할 매도" },
+        { sym: "VOO", name: "Vanguard S&P 500 ETF", mkt: "US", qty: "보유분의 1/3", target: "$720 이상", stop: "-", note: "보유분 1/3 분할 매도" }
+      ],
+      buy: [
+        { sym: "005930", name: "삼성전자 (추가)", mkt: "KR", target: "165,000원 이하", cur: "176,100원 (12/30)", note: "약 1,000만 원 분할 매수" },
+        { sym: "NVDA", name: "NVIDIA (추가)", mkt: "US", target: "$130 이하", cur: "$140.11 (12/29)", note: "약 1,000만 원 분할 매수" },
+        { sym: "VOO", name: "VOO (추가)", mkt: "US", target: "$645 이하", cur: "$676.87 (12/29)", note: "약 1,000만 원 분할 매수" }
+      ]
+    }
+  };
 
   const LB_ACTIVE = [
     { rank: 1, name: "베른(피클)", color: "#1D4ED8", sub: "노션 + 시트 · 2026-12-30 마감", num: "99,430,433원", pct: "-0.57%", dir: -1 },
@@ -439,7 +552,7 @@
     { name: "Claude", color: "#B45309", sub: "시트 + 노션 · 삼성전자 113주·SK하이닉스 13주 + ETF 2종", num: "100,000,000원", pct: "체결 대기", dir: 0 },
     { name: "GPT", color: "#6D28D9", sub: "노션 · TIGER 미국S&P500 35%·QQQM 20%·KODEX 200 20% 외 2종", num: "100,000,000원", pct: "체결 대기", dir: 0 },
     { name: "제미나이", color: "#0E7490", sub: "시트 58~68행 · 9종목 목표 비중 + 현금 약 18%", num: "100,000,000원", pct: "체결 대기", dir: 0 },
-    { name: "버드 (네이버 AI)", color: "#BE185D", sub: "시트 69행 · KODEX 200 1줄만 일부 입력, 나머지 확인 대기", num: "입력 대기", pct: "KODEX 200 일부", dir: 0 }
+    { name: "버드 (네이버 AI)", color: "#BE185D", sub: "시트 69~70행 · KODEX 200·TIGER 미국S&P500 2종목 일부 입력, 나머지 확인 대기", num: "입력 대기", pct: "일부 입력", dir: 0 }
   ];
 
   const el = (tag, cls, text) => {
@@ -448,6 +561,37 @@
     if (text !== undefined) n.textContent = text;
     return n;
   };
+
+  function setupTabs() {
+    const btns = Array.from(document.querySelectorAll(".tab"));
+    const panels = {
+      status: document.getElementById("panel-status"),
+      rules: document.getElementById("panel-rules")
+    };
+    function select(key) {
+      btns.forEach(b => {
+        const on = b.dataset.tab === key;
+        b.classList.toggle("is-on", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+        b.tabIndex = on ? 0 : -1;
+      });
+      Object.keys(panels).forEach(k => {
+        if (panels[k]) panels[k].hidden = k !== key;
+      });
+    }
+    btns.forEach((b, i) => {
+      b.addEventListener("click", () => select(b.dataset.tab));
+      b.addEventListener("keydown", e => {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        e.preventDefault();
+        const step = e.key === "ArrowRight" ? 1 : btns.length - 1;
+        const next = btns[(i + step) % btns.length];
+        if (next.focus) next.focus();
+        select(next.dataset.tab);
+      });
+    });
+    select("status");
+  }
 
   function drawChart() {
     const W = 640, H = 200, PL = 46, PR = 20, PT = 18, PB = 34;
@@ -559,6 +703,62 @@
     return row;
   }
 
+  function renderPlan(plan) {
+    const box = el("div", "plan");
+    const head = el("div", "plan-head");
+    head.appendChild(el("h3", "", "매매계획"));
+    head.appendChild(el("span", "plan-src", plan ? plan.src : "아직 제출 없음"));
+    box.appendChild(head);
+
+    const sellBlock = el("div", "plan-block");
+    sellBlock.appendChild(el("div", "plan-title", "매도 예정 가격"));
+    if (plan && plan.sell && plan.sell.length) {
+      plan.sell.forEach(t => {
+        const row = el("div", "plan-row");
+        const left = el("div", "plan-left");
+        const name = el("div", "h-name");
+        name.appendChild(document.createTextNode(t.name + " "));
+        name.appendChild(el("span", "h-mkt", `${t.sym} · ${t.mkt}`));
+        if (t.qty) name.appendChild(el("span", "h-mkt", t.qty));
+        left.appendChild(name);
+        if (t.note) left.appendChild(el("div", "plan-note", t.note));
+        row.appendChild(left);
+        const right = el("div", "plan-right");
+        right.appendChild(el("div", "plan-price", t.target));
+        if (t.stop && t.stop !== "-") right.appendChild(el("div", "plan-sub", "방어·재점검 " + t.stop));
+        row.appendChild(right);
+        sellBlock.appendChild(row);
+      });
+    } else {
+      sellBlock.appendChild(el("div", "plan-empty", "구분='매매계획' 행 제출 대기"));
+    }
+    box.appendChild(sellBlock);
+
+    const buyBlock = el("div", "plan-block");
+    buyBlock.appendChild(el("div", "plan-title", "매수 예정 주식 · 목표 가격"));
+    if (plan && plan.buy && plan.buy.length) {
+      plan.buy.forEach(c => {
+        const row = el("div", "plan-row");
+        const left = el("div", "plan-left");
+        const name = el("div", "h-name");
+        name.appendChild(document.createTextNode(c.name + " "));
+        name.appendChild(el("span", "h-mkt", `${c.sym} · ${c.mkt}`));
+        left.appendChild(name);
+        if (c.note) left.appendChild(el("div", "plan-note", c.note));
+        row.appendChild(left);
+        const right = el("div", "plan-right");
+        right.appendChild(el("div", "plan-price", c.target));
+        if (c.cur) right.appendChild(el("div", "plan-sub", "현재 " + c.cur));
+        row.appendChild(right);
+        buyBlock.appendChild(row);
+      });
+    } else {
+      buyBlock.appendChild(el("div", "plan-empty", "구분='매매계획' 행 제출 대기"));
+    }
+    box.appendChild(buyBlock);
+    return box;
+  }
+
   function renderParticipantCard(p) {
     const card = el("section", "card p-card");
 
@@ -605,6 +805,8 @@
     cash.appendChild(el("strong", "", p.cash.value));
     card.appendChild(cash);
 
+    card.appendChild(renderPlan(PLANS[p.id] || null));
+
     if (p.note) card.appendChild(el("div", "note-box", p.note));
     return card;
   }
@@ -614,69 +816,10 @@
     PARTICIPANTS.forEach(p => wrap.appendChild(renderParticipantCard(p)));
   }
 
-  function renderBuyCandidates() {
-    const wrap = document.getElementById("bern-buy-candidates");
-    BERN_BUY_CANDIDATES.forEach(c => {
-      const row = el("div", "h-row");
-      const left = el("div", "h-left");
-      const name = el("div", "h-name");
-      name.appendChild(document.createTextNode(c.name + " "));
-      name.appendChild(el("span", "h-mkt", c.mkt));
-      left.appendChild(name);
-      left.appendChild(el("div", "h-meta", c.note));
-      row.appendChild(left);
-      const right = el("div", "h-right");
-      const t = el("div", "h-eval");
-      t.style.color = "var(--blue)";
-      t.textContent = "목표 " + c.target;
-      right.appendChild(t);
-      right.appendChild(el("div", "h-pnl t-flat", "현재 " + c.cur));
-      row.appendChild(right);
-      wrap.appendChild(row);
-    });
-  }
-
-  function renderMuseTargets() {
-    const wrap = document.getElementById("muse-targets");
-    wrap.appendChild(el("div", "lb-group", "매도 목표 (각 보유분의 1/3 분할)"));
-    MUSE_SELL_TARGETS.forEach(t => {
-      const row = el("div", "h-row");
-      const left = el("div", "h-left");
-      const name = el("div", "h-name");
-      name.appendChild(document.createTextNode(t.name + " "));
-      name.appendChild(el("span", "h-mkt", `${t.sym} · ${t.mkt}`));
-      left.appendChild(name);
-      row.appendChild(left);
-      const right = el("div", "h-right");
-      right.appendChild(el("div", "h-eval", t.target));
-      right.appendChild(el("div", "h-pnl t-flat", t.sub));
-      row.appendChild(right);
-      wrap.appendChild(row);
-    });
-    const g2 = el("div", "lb-group", "매수 후보 · 목표 매수가 (각 약 1,000만 원 분할)");
-    g2.style.marginTop = "8px";
-    wrap.appendChild(g2);
-    MUSE_BUY_TARGETS.forEach(t => {
-      const row = el("div", "h-row");
-      const left = el("div", "h-left");
-      const name = el("div", "h-name");
-      name.appendChild(document.createTextNode(t.name + " "));
-      name.appendChild(el("span", "h-mkt", `${t.sym} · ${t.cur}`));
-      left.appendChild(name);
-      row.appendChild(left);
-      const right = el("div", "h-right");
-      right.appendChild(el("div", "h-eval", t.target));
-      right.appendChild(el("div", "h-pnl t-flat", t.sub));
-      row.appendChild(right);
-      wrap.appendChild(row);
-    });
-  }
-
+  setupTabs();
   drawChart();
   renderBoard();
   renderParticipants();
-  renderBuyCandidates();
-  renderMuseTargets();
 })();
 </script>
 </body>
