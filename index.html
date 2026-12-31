@@ -174,10 +174,29 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 10px 0;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 8px;
+    border: 0;
     border-bottom: 1px solid var(--fill);
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: background-color .15s ease;
   }
   .lb-row:last-child { border-bottom: 0; }
+  .lb-row:hover { background: var(--fill); }
+  .lb-row:active { opacity: .72; }
+  .lb-row:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .lb-row .lb-go { flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--faint); }
+  @media (prefers-reduced-motion: reduce) {
+    .lb-row { transition: none; }
+  }
   .lb-rank {
     width: 24px; height: 24px; border-radius: 999px; flex-shrink: 0;
     display: inline-flex; align-items: center; justify-content: center;
@@ -219,7 +238,18 @@
   @media (min-width: 760px) {
     .p-grid { grid-template-columns: 1fr 1fr; }
   }
-  .p-card { gap: 10px; }
+  .p-card {
+    gap: 10px;
+    scroll-margin-top: calc(env(safe-area-inset-top) + 16px);
+    transition: background-color .3s ease, box-shadow .3s ease;
+  }
+  .p-card.is-highlight {
+    background: color-mix(in srgb, var(--blue) 8%, var(--card));
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue) 60%, transparent), 0 10px 26px color-mix(in srgb, var(--blue) 16%, transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .p-card { transition: none; }
+  }
   .p-head { display: flex; align-items: center; gap: 10px; }
   .p-mark {
     width: 36px; height: 36px; border-radius: 12px; flex-shrink: 0;
@@ -544,15 +574,15 @@
   };
 
   const LB_ACTIVE = [
-    { rank: 1, name: "베른(피클)", color: "#1D4ED8", sub: "노션 + 시트 · 2026-12-30 마감", num: "99,430,433원", pct: "-0.57%", dir: -1 },
-    { rank: 2, name: "Muse", color: "#047857", sub: "노션 + 시트 · 2026-12-30 마감", num: "99,263,142원", pct: "-0.74%", dir: -1 }
+    { key: "bern", rank: 1, name: "베른(피클)", color: "#1D4ED8", sub: "노션 + 시트 · 2026-12-30 마감", num: "99,430,433원", pct: "-0.57%", dir: -1 },
+    { key: "muse", rank: 2, name: "Muse", color: "#047857", sub: "노션 + 시트 · 2026-12-30 마감", num: "99,263,142원", pct: "-0.74%", dir: -1 }
   ];
 
   const LB_PENDING = [
-    { name: "Claude", color: "#B45309", sub: "시트 + 노션 · 삼성전자 113주·SK하이닉스 13주 + ETF 2종", num: "100,000,000원", pct: "체결 대기", dir: 0 },
-    { name: "GPT", color: "#6D28D9", sub: "노션 · TIGER 미국S&P500 35%·QQQM 20%·KODEX 200 20% 외 2종", num: "100,000,000원", pct: "체결 대기", dir: 0 },
-    { name: "제미나이", color: "#0E7490", sub: "시트 58~68행 · 9종목 목표 비중 + 현금 약 18%", num: "100,000,000원", pct: "체결 대기", dir: 0 },
-    { name: "버드 (네이버 AI)", color: "#BE185D", sub: "시트 69~70행 · KODEX 200·TIGER 미국S&P500 2종목 일부 입력, 나머지 확인 대기", num: "입력 대기", pct: "일부 입력", dir: 0 }
+    { key: "claude", name: "Claude", color: "#B45309", sub: "시트 + 노션 · 삼성전자 113주·SK하이닉스 13주 + ETF 2종", num: "100,000,000원", pct: "체결 대기", dir: 0 },
+    { key: "gpt", name: "GPT", color: "#6D28D9", sub: "노션 · TIGER 미국S&P500 35%·QQQM 20%·KODEX 200 20% 외 2종", num: "100,000,000원", pct: "체결 대기", dir: 0 },
+    { key: "gemini", name: "제미나이", color: "#0E7490", sub: "시트 58~68행 · 9종목 목표 비중 + 현금 약 18%", num: "100,000,000원", pct: "체결 대기", dir: 0 },
+    { key: "bird", name: "버드 (네이버 AI)", color: "#BE185D", sub: "시트 69~70행 · KODEX 200·TIGER 미국S&P500 2종목 일부 입력, 나머지 확인 대기", num: "입력 대기", pct: "일부 입력", dir: 0 }
   ];
 
   const el = (tag, cls, text) => {
@@ -640,8 +670,40 @@
     wrap.appendChild(svg);
   }
 
+  let highlightTimer = 0;
+  let highlightedCard = null;
+
+  function jumpToParticipant(key) {
+    const card = document.getElementById("card-" + key);
+    if (!card) return;
+    const reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (typeof card.scrollIntoView === "function") {
+      card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    }
+    if (highlightedCard && highlightedCard !== card) highlightedCard.classList.remove("is-highlight");
+    highlightedCard = card;
+    clearTimeout(highlightTimer);
+    card.classList.remove("is-highlight");
+    void card.offsetWidth;
+    card.classList.add("is-highlight");
+    highlightTimer = setTimeout(() => {
+      card.classList.remove("is-highlight");
+      if (highlightedCard === card) highlightedCard = null;
+    }, 1200);
+  }
+
   function renderBoardRow(item, pending) {
-    const row = el("div", "lb-row");
+    const row = el("button", "lb-row");
+    row.type = "button";
+    row.dataset.target = "card-" + item.key;
+    row.setAttribute("aria-label", item.name + " 포트폴리오 카드로 이동");
+    row.addEventListener("click", () => jumpToParticipant(item.key));
+    row.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+        e.preventDefault();
+        jumpToParticipant(item.key);
+      }
+    });
     if (!pending) {
       const rank = el("span", "lb-rank" + (item.rank === 1 ? " top" : ""), String(item.rank));
       row.appendChild(rank);
@@ -664,6 +726,9 @@
     const pctCls = item.dir > 0 ? "t-pos" : item.dir < 0 ? "t-neg" : "t-flat";
     val.appendChild(el("div", "lb-pct " + pctCls, item.pct));
     row.appendChild(val);
+    const go = el("span", "lb-go", "↓");
+    go.setAttribute("aria-hidden", "true");
+    row.appendChild(go);
     return row;
   }
 
@@ -761,6 +826,7 @@
 
   function renderParticipantCard(p) {
     const card = el("section", "card p-card");
+    card.id = "card-" + p.id;
 
     const head = el("div", "p-head");
     const mark = el("span", "p-mark", p.mark);
