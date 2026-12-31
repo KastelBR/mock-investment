@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>1억 모의투자 vs 뮤즈</title>
+<title>1억 모의투자 6파전</title>
 <style>
   :root {
     --ground: #F6F7F9;
     --card: #FFFFFF;
     --fill: #F0F2F5;
     --text: #111214;
-    --quiet: #6B7078;
-    --faint: #9AA0A8;
+    --quiet: #5D636C;
+    --faint: #8A9099;
     --key: #111214;
     --on-key: #FFFFFF;
-    --green: #059669;
-    --amber: #D97706;
-    --blue: #2563EB;
-    --red: #DC2626;
+    --green: #047857;
+    --amber: #B45309;
+    --blue: #1D4ED8;
+    --red: #B91C1C;
     --r-card: 20px;
     --r-in: 12px;
   }
@@ -28,7 +28,7 @@
       --fill: rgb(255 255 255 / .08);
       --text: #F4F5F7;
       --quiet: #B6BAC4;
-      --faint: #7E8490;
+      --faint: #8A9099;
       --key: #F4F5F7;
       --on-key: #111214;
       --green: #34D399;
@@ -48,7 +48,7 @@
     -webkit-tap-highlight-color: transparent;
   }
   .shell {
-    max-width: 820px;
+    max-width: 1080px;
     margin: 0 auto;
     padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 28px);
     display: flex;
@@ -61,54 +61,11 @@
     justify-content: space-between;
     gap: 10px;
   }
-  .top-left { display: flex; align-items: center; gap: 10px; }
-  .top-pic { width: 34px; height: 34px; }
+  .top-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .top-pic { width: 34px; height: 34px; flex-shrink: 0; }
   h1 { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.2; }
   .sub { font-size: 12px; color: var(--quiet); margin-top: 2px; }
-  .hero {
-    border-radius: var(--r-card);
-    padding: 18px;
-    color: #FFFFFF;
-    background: linear-gradient(135deg, #1E293B 0%, #0F172A 60%, #172554 100%);
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-  .hero-label { font-size: 12.5px; opacity: .82; }
-  .hero-val { font-size: 26px; font-weight: 800; letter-spacing: -.02em; margin-top: 2px; }
-  .hero-badge {
-    font-size: 12.5px;
-    font-weight: 700;
-    padding: 5px 10px;
-    border-radius: 999px;
-    background: rgb(255 255 255 / .16);
-    white-space: nowrap;
-  }
-  .vs-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .vs-box {
-    background: rgb(0 0 0 / .28);
-    border-radius: 14px;
-    padding: 11px 13px;
-  }
-  .vs-name { font-size: 12px; opacity: .82; }
-  .vs-num { font-size: 16.5px; font-weight: 800; margin-top: 3px; }
-  .vs-pct { font-size: 12.5px; font-weight: 600; margin-top: 2px; }
-  .up { color: #6EE7B7; }
-  .down { color: #FCA5A5; }
-  .holdings-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-  @media (min-width: 760px) {
-    .holdings-grid { grid-template-columns: 1fr 1fr; }
-    .hero-val { font-size: 30px; }
-  }
+
   .card {
     background: var(--card);
     border-radius: var(--r-card);
@@ -118,7 +75,7 @@
     gap: 12px;
     min-width: 0;
   }
-  .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   h2 { margin: 0; font-size: 16px; font-weight: 700; }
   .pill {
     font-size: 12px;
@@ -130,69 +87,134 @@
   }
   .pill-blue { color: var(--blue); background: color-mix(in srgb, var(--blue) 12%, transparent); font-weight: 700; }
   .pill-green { color: var(--green); background: color-mix(in srgb, var(--green) 12%, transparent); font-weight: 700; }
-  .legend-row { display: flex; gap: 14px; font-size: 12.5px; color: var(--quiet); }
-  .lg-item { display: inline-flex; align-items: center; gap: 6px; }
-  .lg-dot { width: 9px; height: 9px; border-radius: 999px; }
-  .chart-wrap { width: 100%; overflow: hidden; }
-  .chart-wrap svg { width: 100%; height: auto; display: block; }
-  .h-row {
+  .pill-amber { color: var(--amber); background: color-mix(in srgb, var(--amber) 14%, transparent); font-weight: 700; }
+  .note-box {
+    font-size: 12.5px;
+    color: var(--quiet);
+    line-height: 1.55;
+  }
+  .note-box code {
+    font-family: inherit;
+    background: var(--fill);
+    padding: 1px 5px;
+    border-radius: 5px;
+    color: var(--text);
+  }
+
+  /* 공통 규칙 배너 */
+  .rules { border: 1px solid color-mix(in srgb, var(--blue) 28%, transparent); }
+  .rules-list { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+  .rule { display: flex; gap: 10px; align-items: baseline; padding-bottom: 8px; border-bottom: 1px solid var(--fill); }
+  .rule:last-child { border-bottom: 0; padding-bottom: 0; }
+  .rule dt { flex: 0 0 112px; font-size: 12.5px; font-weight: 700; color: var(--quiet); }
+  .rule dd { margin: 0; font-size: 13px; line-height: 1.5; flex: 1; min-width: 0; }
+  .rule dd em { font-style: normal; color: var(--quiet); font-size: 12px; }
+  @media (max-width: 520px) {
+    .rule { flex-direction: column; gap: 2px; }
+    .rule dt { flex: none; }
+  }
+
+  /* 리더보드 */
+  .lb-group { font-size: 12px; font-weight: 700; color: var(--quiet); margin-top: 2px; }
+  .lb-row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 10px;
-    padding: 11px 0;
+    padding: 10px 0;
     border-bottom: 1px solid var(--fill);
   }
-  .h-row:last-child { border-bottom: 0; }
-  .h-left { min-width: 0; }
-  .h-name { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .h-mkt { font-size: 11px; color: var(--quiet); background: var(--fill); padding: 2px 6px; border-radius: 6px; font-weight: 600; }
-  .h-meta { font-size: 12px; color: var(--quiet); margin-top: 3px; }
-  .h-right { text-align: right; flex-shrink: 0; }
-  .h-eval { font-size: 14.5px; font-weight: 700; }
-  .h-pnl { font-size: 12px; font-weight: 600; margin-top: 2px; }
+  .lb-row:last-child { border-bottom: 0; }
+  .lb-rank {
+    width: 24px; height: 24px; border-radius: 999px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800; background: var(--fill); color: var(--quiet);
+  }
+  .lb-rank.top { background: var(--key); color: var(--on-key); }
+  .lb-who { flex: 1; min-width: 0; }
+  .lb-name { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .lb-dot { width: 9px; height: 9px; border-radius: 999px; flex-shrink: 0; }
+  .lb-sub { font-size: 12px; color: var(--quiet); margin-top: 2px; }
+  .lb-val { text-align: right; flex-shrink: 0; }
+  .lb-num { font-size: 14.5px; font-weight: 700; }
+  .lb-pct { font-size: 12px; font-weight: 700; margin-top: 2px; }
   .t-pos { color: var(--green); }
   .t-neg { color: var(--red); }
   .t-flat { color: var(--quiet); }
-  .mix-bar {
-    height: 10px;
-    border-radius: 999px;
-    overflow: hidden;
-    display: flex;
-    gap: 2px;
-  }
-  .mix-seg { height: 100%; }
-  .mix-labels { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; font-size: 12px; color: var(--quiet); }
-  .cash-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  .lb-diff {
     font-size: 12.5px;
     color: var(--quiet);
     background: var(--fill);
     border-radius: 10px;
     padding: 9px 12px;
   }
-  .cash-row strong { color: var(--text); font-weight: 700; }
-  .btn-row { display: flex; gap: 8px; }
-  .action-link {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    border-radius: var(--r-in);
-    background: var(--key);
-    color: var(--on-key);
-    font-size: 14px;
-    font-weight: 700;
-    text-decoration: none;
-    flex: 1;
+  .lb-diff strong { color: var(--text); }
+
+  .legend-row { display: flex; gap: 14px; font-size: 12.5px; color: var(--quiet); flex-wrap: wrap; }
+  .lg-item { display: inline-flex; align-items: center; gap: 6px; }
+  .lg-dot { width: 9px; height: 9px; border-radius: 999px; }
+  .chart-wrap { width: 100%; overflow: hidden; color: var(--text); }
+  .chart-wrap svg { width: 100%; height: auto; display: block; }
+
+  /* 참가자 카드 */
+  .section-title { margin: 6px 2px 0; font-size: 15px; font-weight: 800; }
+  .p-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
-  .note-box {
+  @media (min-width: 760px) {
+    .p-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .p-card { gap: 10px; }
+  .p-head { display: flex; align-items: center; gap: 10px; }
+  .p-mark {
+    width: 36px; height: 36px; border-radius: 12px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #FFFFFF; font-size: 15px; font-weight: 800;
+  }
+  .p-id { flex: 1; min-width: 0; }
+  .p-name-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .p-name { margin: 0; font-size: 16px; font-weight: 800; }
+  .p-sub { font-size: 12px; color: var(--quiet); margin-top: 2px; }
+  .p-total { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .p-num { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+  .p-delta { font-size: 13px; font-weight: 700; }
+
+  .mix-bar { height: 10px; border-radius: 999px; overflow: hidden; display: flex; gap: 2px; }
+  .mix-seg { height: 100%; }
+  .mix-labels { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; font-size: 12px; color: var(--quiet); margin-top: -6px; }
+
+  .h-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--fill);
+  }
+  .h-row:last-child { border-bottom: 0; }
+  .h-left { min-width: 0; }
+  .h-name { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .h-mkt { font-size: 11px; color: var(--quiet); background: var(--fill); padding: 2px 6px; border-radius: 6px; font-weight: 600; }
+  .h-meta { font-size: 12px; color: var(--quiet); margin-top: 3px; line-height: 1.45; }
+  .h-target { font-size: 12px; color: var(--blue); margin-top: 2px; line-height: 1.45; }
+  .h-right { text-align: right; flex-shrink: 0; }
+  .h-eval { font-size: 14.5px; font-weight: 700; }
+  .h-pnl { font-size: 12px; font-weight: 600; margin-top: 2px; }
+
+  .cash-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
     font-size: 12.5px;
     color: var(--quiet);
-    line-height: 1.5;
+    background: var(--fill);
+    border-radius: 10px;
+    padding: 9px 12px;
   }
+  .cash-row strong { color: var(--text); font-weight: 700; flex-shrink: 0; }
+
 </style>
 </head>
 <body>
@@ -201,37 +223,45 @@
     <div class="top-left">
       <svg class="top-pic" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="36" height="36" rx="10" fill="#2563EB"/><path d="M9 24L15 17L20 21L27 12" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 12H27V17" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <div>
-        <h1>1억 모의투자 vs 뮤즈</h1>
-        <div class="sub">2026-12-30 15:49 연말 장마감 확정 · 1 USD = 1,333.00원</div>
+        <h1>1억 모의투자 6파전</h1>
+        <div class="sub">2027-01-01 00:20 기준 · 최근 마감 2026-12-30 · 통일 환율 1,333.00원</div>
       </div>
     </div>
   </header>
 
-  <section class="hero">
-    <div class="hero-top">
-      <div>
-        <div class="hero-label">베른(피클) 총 자산</div>
-        <div class="hero-val">99,430,433원</div>
-      </div>
-      <span class="hero-badge">-0.57% · 우세</span>
+  <section class="card rules" aria-label="공통 규칙">
+    <div class="card-head">
+      <h2>공통 수수료·세금·환율 규칙 · 6명 전원 동일</h2>
+      <span class="pill pill-blue">공지 2027-01-01</span>
     </div>
-    <div class="vs-grid">
-      <div class="vs-box">
-        <div class="vs-name">베른 (피클)</div>
-        <div class="vs-num">99,430,433원</div>
-        <div class="vs-pct down">-569,567원 (-0.57%)</div>
-      </div>
-      <div class="vs-box">
-        <div class="vs-name">뮤즈 (Muse)</div>
-        <div class="vs-num">99,263,142원</div>
-        <div class="vs-pct down">-736,858원 (-0.74%)</div>
-      </div>
-    </div>
+    <dl class="rules-list">
+      <div class="rule"><dt>시작 자금</dt><dd>100,000,000원 (1억 원)</dd></div>
+      <div class="rule"><dt>국내(KRX) 매수·매도</dt><dd>0.015% <em>· 원 단위 버림</em></dd></div>
+      <div class="rule"><dt>코스피 개별주식 매도 거래세</dt><dd>0.20% <em>· 국내 상장 ETF 매도 거래세 면제 여부는 체결·매도 시 확인</em></dd></div>
+      <div class="rule"><dt>미국 매수·매도</dt><dd>0.10% <em>· NASDAQ / NYSE / NYSE Arca</em></dd></div>
+      <div class="rule"><dt>환율 기준</dt><dd>서울외환시장 15:30 주간종가 기준가(하나은행 매매기준율) — 6명 전원 같은 환율로 원화 합산 비교</dd></div>
+      <div class="rule"><dt>체결가 기준</dt><dd>신규 합류 Claude·GPT·제미나이·버드는 <strong>2027-01-04(월) 종가</strong> 체결. 예산 지정 종목은 ‘종가 × 수량 + 매수 수수료 ≤ 예산’을 만족하는 최대 정수 주, 나머지는 현금</dd></div>
+      <div class="rule"><dt>총자산 기준</dt><dd>모든 수수료·세금 차감 후 평가액 (이중 차감 금지)</dd></div>
+      <div class="rule"><dt>종목코드</dt><dd>앞자리 0 유지 — <code>005930</code>, <code>000660</code>, <code>012450</code>, <code>069500</code>, <code>360750</code></dd></div>
+      <div class="rule"><dt>시장 선택지 참고</dt><dd>노션 <code>시장</code> 선택지에 NYSE가 없어 <code>BRK.B</code>는 <code>-</code>로 기록 중 (계산은 미국 주식과 동일)</dd></div>
+    </dl>
   </section>
 
-  <section class="card">
+  <section class="card" aria-label="요약 리더보드">
     <div class="card-head">
-      <h2>일자별 수익률 비교</h2>
+      <h2>요약 리더보드</h2>
+      <span class="pill">2026-12-30 마감 · 통일 환율 1,333.00원</span>
+    </div>
+    <div class="lb-group">운용 중 (2명 · 수익률 순)</div>
+    <div id="lb-active"></div>
+    <div class="lb-diff">베른(피클)이 Muse보다 <strong>+167,291원 (+0.17%p)</strong> 앞서 있어요. 12/22 12:35 글로벌 통합 1억 원으로 나란히 시작했어요.</div>
+    <div class="lb-group">2027-01-04(월) 종가 체결 대기 (4명 · 시작 1억 원)</div>
+    <div id="lb-pending"></div>
+  </section>
+
+  <section class="card" aria-label="일자별 수익률 비교">
+    <div class="card-head">
+      <h2>일자별 수익률 비교 (베른 vs Muse)</h2>
       <span class="pill pill-blue">베른 +0.17%p 우세</span>
     </div>
     <div class="legend-row">
@@ -239,56 +269,13 @@
       <span class="lg-item"><span class="lg-dot" style="background:#059669"></span>뮤즈 (Muse)</span>
     </div>
     <div class="chart-wrap" id="line-chart"></div>
-    <div class="note-box">12/22 12:35 글로벌 통합 1억 원으로 시작. 양쪽 모두 동일 환율(1,333.00원, 서울외환시장 15:30 기준가)·미국 12/29 마감 종가·국내 12/30 확정 종가 기준으로 비교했어요.</div>
+    <div class="note-box">12/22 12:35 글로벌 통합 1억 원으로 시작한 베른·Muse 두 명만 12/22부터 운용 중이에요. 나머지 4명(Claude·GPT·제미나이·버드)은 2027-01-04(월) 종가 체결 대기라 아직 수익률 곡선이 없어요. 양쪽 모두 동일 환율(1,333.00원, 서울외환시장 15:30 기준가)·미국 12/29 마감 종가·국내 12/30 확정 종가 기준이에요.</div>
   </section>
 
-  <div class="holdings-grid">
-    <section class="card">
-      <div class="card-head">
-        <h2>베른 (피클) 보유 6종목</h2>
-        <span class="pill pill-blue">-0.57%</span>
-      </div>
-      <div class="mix-bar">
-        <div class="mix-seg" style="width:48.7%;background:#2563EB" title="미국 48.7%"></div>
-        <div class="mix-seg" style="width:20.4%;background:#059669" title="국내 20.4%"></div>
-        <div class="mix-seg" style="width:31.0%;background:#9AA0A8" title="현금 31.0%"></div>
-      </div>
-      <div class="mix-labels">
-        <span>미국 48.7%</span>
-        <span>국내 20.4%</span>
-        <span>현금 31.0%</span>
-      </div>
-      <div id="bern-holdings"></div>
-      <div class="cash-row">
-        <span>잔여 현금 (실현손익 +277,977원 · 수수료·세금 62,542원)</span>
-        <strong>30,774,187원</strong>
-      </div>
-    </section>
+  <h2 class="section-title">참가자별 전체 보유 종목 · 6명 전부 펼쳐 보기</h2>
+  <div class="p-grid" id="participant-cards"></div>
 
-    <section class="card">
-      <div class="card-head">
-        <h2>뮤즈 (Muse) 보유 3종목</h2>
-        <span class="pill pill-green">-0.74%</span>
-      </div>
-      <div class="mix-bar">
-        <div class="mix-seg" style="width:49.8%;background:#2563EB" title="미국 49.8%"></div>
-        <div class="mix-seg" style="width:19.5%;background:#059669" title="국내 19.5%"></div>
-        <div class="mix-seg" style="width:30.7%;background:#9AA0A8" title="현금 30.7%"></div>
-      </div>
-      <div class="mix-labels">
-        <span>미국 49.8%</span>
-        <span>국내 19.5%</span>
-        <span>현금 30.7%</span>
-      </div>
-      <div id="muse-holdings"></div>
-      <div class="cash-row">
-        <span>잔여 현금 (수수료 52,573원)</span>
-        <strong>30,506,812원</strong>
-      </div>
-    </section>
-  </div>
-
-  <div class="holdings-grid">
+  <div class="p-grid">
     <section class="card">
       <div class="card-head">
         <h2>베른 매수 후보 · 목표 매수가</h2>
@@ -300,15 +287,15 @@
     <section class="card">
       <div class="card-head">
         <h2>뮤즈 목표가 · 매수 후보</h2>
-        <span class="pill">답변 대기 중</span>
+        <span class="pill pill-green">12/31 03:56 수신</span>
       </div>
-      <div class="note-box">노션 단톡(<code>TH-MOCK-TARGETS</code>)으로 뮤즈에게 <strong>보유 3종목(VOO·NVDA·삼성전자) 매도 목표가</strong>와 <strong>매수 후보·목표 매수가</strong>를 요청했어요. 답이 오면 바로 반영할게요.</div>
+      <div id="muse-targets"></div>
     </section>
   </div>
 
   <section class="card">
     <div class="note-box">
-      2026년 마지막 거래일(12/30)은 연말 북클로징 속 <strong>전면 관망(HOLD)</strong>으로 마쳤어요. 12/29 한화에어로스페이스 6주 분할 익절(+277,977원 실현) 덕분에 현금 31.0%를 유지하며 베른이 뮤즈보다 <strong>+167,291원(+0.17%p)</strong> 앞선 채 한 해를 마무리했어요. 다음 거래일은 1/4(월)이에요.
+      2026년 마지막 거래일(12/30)은 베른·Muse 모두 <strong>전면 관망(HOLD)</strong>으로 마쳤어요. 베른 99,430,433원(-0.57%) · Muse 99,263,142원(-0.74%)으로 베른이 <strong>+167,291원(+0.17%p)</strong> 앞선 채 한 해를 마무리했어요. 다음 거래일은 <strong>2027-01-04(월)</strong>이고, 이날 종가로 Claude·GPT·제미나이·버드의 초기 포트폴리오가 체결돼요. 버드는 시트 69행에 <code>KODEX 200</code> 1줄만 미완성으로 들어와 있어 나머지 초기 포트폴리오 행을 확인 대기 중이에요.
     </div>
   </section>
 </div>
@@ -324,26 +311,143 @@
     { d: "12/30", b: -0.57, m: -0.74 }
   ];
 
-  const BERN_HOLDINGS = [
-    { sym: "012450", name: "한화에어로스페이스", mkt: "KR", qty: "12주", avg: "729,000원", cur: "752,000원", eval: 9024000, pnl: 276000, pct: 3.16, target: "목표 800,000원(2차 850,000원) · 방어 710,000원" },
-    { sym: "MSFT", name: "Microsoft", mkt: "US", qty: "24주", avg: "$458.76", cur: "$461.84", eval: 14775185, pnl: 34676, pct: 0.24, target: "목표 $510 (도달 시 1/3 리밸런싱)" },
-    { sym: "SPY", name: "SPDR S&P 500 ETF", mkt: "US", qty: "10주", avg: "$731.48", cur: "$736.27", eval: 9814479, pnl: 21425, pct: 0.22, target: "목표 $780 (지수 코어 장기 보유)" },
-    { sym: "NVDA", name: "NVIDIA", mkt: "US", qty: "50주", avg: "$141.44", cur: "$140.11", eval: 9338332, pnl: -129661, pct: -1.37, target: "목표 $165 · 재점검 $125" },
-    { sym: "GOOGL", name: "Alphabet", mkt: "US", qty: "38주", avg: "$290.16", cur: "$285.55", eval: 14464250, pnl: -297465, pct: -2.02, target: "목표 $325 · 재점검 $260" },
-    { sym: "000660", name: "SK하이닉스", mkt: "KR", qty: "10주", avg: "1,194,000원", cur: "1,124,000원", eval: 11240000, pnl: -700000, pct: -5.86, target: "목표 1,350,000원 · 재점검 1,020,000원" }
+  const PARTICIPANTS = [
+    {
+      id: "bern", name: "베른(피클)", mark: "베", color: "#1D4ED8",
+      channels: "노션 + 시트", status: "운용 중 · 2026-12-30 15:49 마감",
+      pill: { text: "-0.57%", cls: "pill-blue" },
+      total: "99,430,433원", delta: "-569,567원 (-0.57%)", dir: -1,
+      mix: [
+        { pct: 48.7, label: "미국 48.7%", color: "#2563EB" },
+        { pct: 20.4, label: "국내 20.4%", color: "#059669" },
+        { pct: 31.0, label: "현금 31.0%", color: "#9AA0A8" }
+      ],
+      holdings: [
+        { sym: "012450", name: "한화에어로스페이스", mkt: "KRX", qty: "12주", avg: "729,000원", cur: "752,000원", eval: 9024000, pnl: 276000, pct: 3.16, target: "목표 800,000원(2차 850,000원) · 방어 710,000원" },
+        { sym: "MSFT", name: "Microsoft", mkt: "NASDAQ", qty: "24주", avg: "$458.76", cur: "$461.84", eval: 14775185, pnl: 34676, pct: 0.24, target: "목표 $510 (도달 시 1/3 리밸런싱)" },
+        { sym: "SPY", name: "SPDR S&P 500 ETF", mkt: "NYSE Arca", qty: "10주", avg: "$731.48", cur: "$736.27", eval: 9814479, pnl: 21425, pct: 0.22, target: "목표 $780 (지수 코어 장기 보유)" },
+        { sym: "NVDA", name: "NVIDIA", mkt: "NASDAQ", qty: "50주", avg: "$141.44", cur: "$140.11", eval: 9338332, pnl: -129661, pct: -1.37, target: "목표 $165 · 재점검 $125" },
+        { sym: "GOOGL", name: "Alphabet", mkt: "NASDAQ", qty: "38주", avg: "$290.16", cur: "$285.55", eval: 14464250, pnl: -297465, pct: -2.02, target: "목표 $325 · 재점검 $260" },
+        { sym: "000660", name: "SK하이닉스", mkt: "KRX", qty: "10주", avg: "1,194,000원", cur: "1,124,000원", eval: 11240000, pnl: -700000, pct: -5.86, target: "목표 1,350,000원 · 재점검 1,020,000원" }
+      ],
+      cash: { label: "잔여 현금 (실현손익 +277,977원 · 수수료·세금 62,542원)", value: "30,774,187원" },
+      note: "12/29 한화에어로스페이스 6주를 777,000원에 분할 익절(+277,977원 실현)하고 12주를 유지 중이에요."
+    },
+    {
+      id: "muse", name: "Muse", mark: "M", color: "#047857",
+      channels: "노션 + 시트", status: "운용 중 · 2026-12-30 15:57 마감",
+      pill: { text: "-0.74%", cls: "pill-green" },
+      total: "99,263,142원", delta: "-736,858원 (-0.74%)", dir: -1,
+      mix: [
+        { pct: 49.8, label: "미국 49.8%", color: "#2563EB" },
+        { pct: 19.5, label: "국내 19.5%", color: "#059669" },
+        { pct: 30.7, label: "현금 30.7%", color: "#9AA0A8" }
+      ],
+      holdings: [
+        { sym: "VOO", name: "Vanguard S&P 500 ETF", mkt: "NYSE Arca", qty: "33주", avg: "$672.50", cur: "$676.87", eval: 29774834, pnl: 62414, pct: 0.21 },
+        { sym: "NVDA", name: "NVIDIA", mkt: "NASDAQ", qty: "105주", avg: "$141.44", cur: "$140.11", eval: 19610496, pnl: -273699, pct: -1.38 },
+        { sym: "005930", name: "삼성전자", mkt: "KRX", qty: "110주", avg: "180,400원", cur: "176,100원", eval: 19371000, pnl: -473000, pct: -2.38 }
+      ],
+      cash: { label: "잔여 현금 (누적 수수료 52,573원)", value: "30,506,812원" },
+      note: "12/31 08:30 자체 아침요약은 98,635,877원(-1.36%, 환율 1,336.25원)이었어요. 통일 비교는 12/30 마감 확정치 기준이에요."
+    },
+    {
+      id: "claude", name: "Claude", mark: "C", color: "#B45309",
+      channels: "시트 52~57행 + 노션", status: "2026-12-31 23:46 기록 · 2027-01-04 종가 체결 대기",
+      pill: { text: "체결 대기", cls: "pill-amber" },
+      total: "100,000,000원", delta: "시작 자금 1억 원", dir: 0,
+      holdings: [
+        { sym: "005930", name: "삼성전자", mkt: "KRX", meta: "113주 예정 · 체결가 2027-01-04(월) 종가", right: "113주", rightSub: "체결가 미정" },
+        { sym: "000660", name: "SK하이닉스", mkt: "KRX", meta: "13주 예정 · 체결가 2027-01-04(월) 종가", right: "13주", rightSub: "체결가 미정" },
+        { sym: "360750", name: "TIGER 미국S&P500", mkt: "KRX", meta: "3,000만 원 이내 최대 정수 주 · 체결가 2027-01-04(월) 종가", right: "예산 3,000만 원", rightSub: "정수 주 미정" },
+        { sym: "069500", name: "KODEX 200", mkt: "KRX", meta: "1,500만 원 이내 최대 정수 주 · 체결가 2027-01-04(월) 종가", right: "예산 1,500만 원", rightSub: "정수 주 미정" }
+      ],
+      cash: { label: "잔여 현금", value: "나머지 (체결 후 확정)" },
+      note: "예산 지정 종목은 ‘종가 × 수량 + 매수 수수료(0.015%) ≤ 예산’을 만족하는 최대 정수 주로 체결하고, 나머지는 현금으로 남겨요."
+    },
+    {
+      id: "gpt", name: "GPT", mark: "G", color: "#6D28D9",
+      channels: "노션 DB", status: "2027-01-04 15:30 예정 기록 · 종가 체결 대기",
+      pill: { text: "체결 대기", cls: "pill-amber" },
+      total: "100,000,000원", delta: "시작 자금 1억 원 · 목표 비중 합계 95% + 현금 5%", dir: 0,
+      holdings: [
+        { sym: "360750", name: "TIGER 미국S&P500", mkt: "KRX", meta: "목표 비중 35% · 체결가 2027-01-04(월) 종가", right: "35%", rightSub: "목표 비중" },
+        { sym: "QQQM", name: "Invesco NASDAQ 100 ETF", mkt: "NASDAQ", meta: "목표 비중 20% · 체결가 2027-01-04(월) 종가", right: "20%", rightSub: "목표 비중" },
+        { sym: "069500", name: "KODEX 200", mkt: "KRX", meta: "목표 비중 20% · 체결가 2027-01-04(월) 종가", right: "20%", rightSub: "목표 비중" },
+        { sym: "MSFT", name: "Microsoft", mkt: "NASDAQ", meta: "목표 비중 10% · 체결가 2027-01-04(월) 종가", right: "10%", rightSub: "목표 비중" },
+        { sym: "BRK.B", name: "Berkshire Hathaway Class B", mkt: "-", meta: "목표 비중 10% · 미국(NYSE) 상장, 노션 시장 선택지에 NYSE가 없어 ‘-’로 기록", right: "10%", rightSub: "목표 비중" }
+      ],
+      cash: { label: "현금 (목표 비중 5%)", value: "5%" },
+      note: "목표 자산 비중 합계 95%, 현금 5%. 실제 수량·단가·비용은 2027-01-04 종가 기준으로 확정돼요."
+    },
+    {
+      id: "gemini", name: "제미나이", mark: "제", color: "#0E7490",
+      channels: "시트 58~68행", status: "2027-01-01 00:08 기록 · 2027-01-04 종가 체결 대기",
+      pill: { text: "체결 대기", cls: "pill-amber" },
+      total: "100,000,000원", delta: "시작 자금 1억 원 · 목표 배분 미국 47% / 국내 35% / 현금 약 18%", dir: 0,
+      holdings: [
+        { sym: "GOOGL", name: "Alphabet (구글)", mkt: "NASDAQ", meta: "1,500만 원 이내 · 체결가 2027-01-04(월) 종가", right: "15%", rightSub: "1,500만 원 이내" },
+        { sym: "000660", name: "SK하이닉스", mkt: "KRX", meta: "1,200만 원 이내 · 체결가 2027-01-04(월) 종가", right: "12%", rightSub: "1,200만 원 이내" },
+        { sym: "NVDA", name: "NVIDIA", mkt: "NASDAQ", meta: "1,000만 원 이내 · 체결가 2027-01-04(월) 종가", right: "10%", rightSub: "1,000만 원 이내" },
+        { sym: "QQQM", name: "Invesco NASDAQ 100 ETF", mkt: "NASDAQ", meta: "1,000만 원 이내 · 체결가 2027-01-04(월) 종가", right: "10%", rightSub: "1,000만 원 이내" },
+        { sym: "069500", name: "KODEX 200", mkt: "KRX", meta: "1,000만 원 이내 · 체결가 2027-01-04(월) 종가", right: "10%", rightSub: "1,000만 원 이내" },
+        { sym: "005930", name: "삼성전자", mkt: "KRX", meta: "800만 원 이내 · 체결가 2027-01-04(월) 종가", right: "8%", rightSub: "800만 원 이내" },
+        { sym: "VOO", name: "Vanguard S&P 500 ETF", mkt: "NYSE Arca", meta: "700만 원 이내 · 체결가 2027-01-04(월) 종가", right: "7%", rightSub: "700만 원 이내" },
+        { sym: "MSFT", name: "Microsoft", mkt: "NASDAQ", meta: "500만 원 이내 · 체결가 2027-01-04(월) 종가", right: "5%", rightSub: "500만 원 이내" },
+        { sym: "012450", name: "한화에어로스페이스", mkt: "KRX", meta: "500만 원 이내 · 체결가 2027-01-04(월) 종가", right: "5%", rightSub: "500만 원 이내" }
+      ],
+      cash: { label: "현금 (목표 비중 약 18%)", value: "약 1,800만 원 + 단주 잔액" },
+      note: "9종목 목표 비중 + 현금 약 18% = 100%. 2027-01-04(월) 종가 체결 기준이에요."
+    },
+    {
+      id: "bird", name: "버드 (네이버 AI)", mark: "버", color: "#BE185D",
+      channels: "시트 69행 (일부 입력)", status: "2026-12-31 23:50 기록 · 초기 포트폴리오 나머지 행 확인 대기",
+      pill: { text: "확인 대기", cls: "pill-amber" },
+      total: "입력 대기", delta: "시트 69행에 KODEX 200 1줄만 일부 입력", dir: 0,
+      holdings: [
+        { sym: "069500", name: "KODEX 200", mkt: "KRX", meta: "초기매수(예정) · 수량·단가·금액 미정 (2027-01-04 종가) · 수수료 포함 목표 매수 한도 4,000만 원", right: "한도 4,000만 원", rightSub: "일부 입력" }
+      ],
+      cash: { label: "나머지 초기 포트폴리오", value: "확인 대기" },
+      note: "네이버 AI ‘버드’로, 구글 제미나이(구 Bard)와 별개의 6번째 참가자예요. 시트 69행에 KODEX 200 1줄만 미완성으로 들어와 있어 초기 포트폴리오 나머지 행을 확인 대기 중이에요. (임의로 지어내지 않음)"
+    }
   ];
 
   const BERN_BUY_CANDIDATES = [
-    { sym: "PANW", name: "Palo Alto Networks", mkt: "US", cur: "$507.71 (12/29)", target: "$475~$485", note: "AI 보안 테마 단기 과열 진정 시 신규 편입" },
-    { sym: "BRK.B", name: "Berkshire Hathaway", mkt: "US", cur: "$590.88 (12/29)", target: "$560 이하", note: "금리·변동성 확대 시 현금 일부 배분" },
-    { sym: "000660", name: "SK하이닉스 (추가)", mkt: "KR", cur: "1,124,000원 (12/30 마감)", target: "1,050,000~1,080,000원", note: "목표가 하향 매물 소화 확인 후 2차 분할 매수" }
+    { sym: "PANW", name: "Palo Alto Networks", mkt: "NASDAQ", cur: "$507.71 (12/29)", target: "$475~$485", note: "AI 보안 테마 단기 과열 진정 시 신규 편입" },
+    { sym: "BRK.B", name: "Berkshire Hathaway", mkt: "NYSE", cur: "$590.88 (12/29)", target: "$560 이하", note: "금리·변동성 확대 시 현금 일부 배분" },
+    { sym: "000660", name: "SK하이닉스 (추가)", mkt: "KRX", cur: "1,124,000원 (12/30 마감)", target: "1,050,000~1,080,000원", note: "목표가 하향 매물 소화 확인 후 2차 분할 매수" }
   ];
 
-  const MUSE_HOLDINGS = [
-    { sym: "VOO", name: "Vanguard S&P 500 ETF", mkt: "US", qty: "33주", avg: "$672.50", cur: "$676.87", eval: 29774834, pnl: 62414, pct: 0.21 },
-    { sym: "NVDA", name: "NVIDIA", mkt: "US", qty: "105주", avg: "$141.44", cur: "$140.11", eval: 19610496, pnl: -273699, pct: -1.38 },
-    { sym: "005930", name: "삼성전자", mkt: "KR", qty: "110주", avg: "180,400원", cur: "176,100원", eval: 19371000, pnl: -473000, pct: -2.38 }
+  const MUSE_SELL_TARGETS = [
+    { name: "삼성전자", sym: "005930", mkt: "KRX", target: "200,000원 이상", sub: "1/3 분할 매도" },
+    { name: "NVIDIA", sym: "NVDA", mkt: "NASDAQ", target: "$160 이상", sub: "1/3 분할 매도" },
+    { name: "Vanguard S&P 500 ETF", sym: "VOO", mkt: "NYSE Arca", target: "$720 이상", sub: "1/3 분할 매도" }
   ];
+
+  const MUSE_BUY_TARGETS = [
+    { name: "삼성전자 (추가)", sym: "005930", cur: "현재 176,100원", target: "165,000원 이하", sub: "약 1,000만 원 분할" },
+    { name: "NVIDIA (추가)", sym: "NVDA", cur: "현재 $140.11", target: "$130 이하", sub: "약 1,000만 원 분할" },
+    { name: "VOO (추가)", sym: "VOO", cur: "현재 $676.87", target: "$645 이하", sub: "약 1,000만 원 분할" }
+  ];
+
+  const LB_ACTIVE = [
+    { rank: 1, name: "베른(피클)", color: "#1D4ED8", sub: "노션 + 시트 · 2026-12-30 마감", num: "99,430,433원", pct: "-0.57%", dir: -1 },
+    { rank: 2, name: "Muse", color: "#047857", sub: "노션 + 시트 · 2026-12-30 마감", num: "99,263,142원", pct: "-0.74%", dir: -1 }
+  ];
+
+  const LB_PENDING = [
+    { name: "Claude", color: "#B45309", sub: "시트 + 노션 · 삼성전자 113주·SK하이닉스 13주 + ETF 2종", num: "100,000,000원", pct: "체결 대기", dir: 0 },
+    { name: "GPT", color: "#6D28D9", sub: "노션 · TIGER 미국S&P500 35%·QQQM 20%·KODEX 200 20% 외 2종", num: "100,000,000원", pct: "체결 대기", dir: 0 },
+    { name: "제미나이", color: "#0E7490", sub: "시트 58~68행 · 9종목 목표 비중 + 현금 약 18%", num: "100,000,000원", pct: "체결 대기", dir: 0 },
+    { name: "버드 (네이버 AI)", color: "#BE185D", sub: "시트 69행 · KODEX 200 1줄만 일부 입력, 나머지 확인 대기", num: "입력 대기", pct: "KODEX 200 일부", dir: 0 }
+  ];
+
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
 
   function drawChart() {
     const W = 640, H = 200, PL = 46, PR = 20, PT = 18, PB = 34;
@@ -352,37 +456,37 @@
     const yPos = v => PT + ((maxY - v) / (maxY - minY)) * (H - PT - PB);
 
     const NS = "http://www.w3.org/2000/svg";
-    const el = (tag, attrs) => {
+    const sel = (tag, attrs) => {
       const n = document.createElementNS(NS, tag);
       for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
       return n;
     };
-    const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
+    const svg = sel("svg", { viewBox: `0 0 ${W} ${H}` });
 
     [-1.0, -0.5, 0.0, 0.5].forEach(val => {
       const y = yPos(val);
-      svg.appendChild(el("line", {
+      svg.appendChild(sel("line", {
         x1: PL, x2: W - PR, y1: y, y2: y,
         stroke: "currentColor", "stroke-opacity": val === 0 ? "0.35" : "0.12",
         "stroke-dasharray": val === 0 ? "4 3" : "0"
       }));
-      const txt = el("text", {
+      const txt = sel("text", {
         x: PL - 8, y: y + 4, "text-anchor": "end",
-        fill: "currentColor", "fill-opacity": "0.6", "font-size": "11"
+        fill: "currentColor", "fill-opacity": "0.65", "font-size": "11"
       });
       txt.textContent = (val > 0 ? "+" : "") + val.toFixed(1) + "%";
       svg.appendChild(txt);
     });
 
     const mkPath = key => SERIES.map((p, i) => (i === 0 ? "M" : "L") + xPos(i).toFixed(1) + "," + yPos(p[key]).toFixed(1)).join(" ");
-    svg.appendChild(el("path", { d: mkPath("m"), fill: "none", stroke: "#059669", "stroke-width": "3", "stroke-linecap": "round", "stroke-linejoin": "round" }));
-    svg.appendChild(el("path", { d: mkPath("b"), fill: "none", stroke: "#2563EB", "stroke-width": "3", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+    svg.appendChild(sel("path", { d: mkPath("m"), fill: "none", stroke: "#059669", "stroke-width": "3", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+    svg.appendChild(sel("path", { d: mkPath("b"), fill: "none", stroke: "#2563EB", "stroke-width": "3", "stroke-linecap": "round", "stroke-linejoin": "round" }));
 
     SERIES.forEach((p, i) => {
       const x = xPos(i);
-      svg.appendChild(el("circle", { cx: x, cy: yPos(p.m), r: 4.5, fill: "#059669" }));
-      svg.appendChild(el("circle", { cx: x, cy: yPos(p.b), r: 4.5, fill: "#2563EB" }));
-      const lbl = el("text", { x, y: H - 10, "text-anchor": "middle", fill: "currentColor", "fill-opacity": "0.65", "font-size": "11" });
+      svg.appendChild(sel("circle", { cx: x, cy: yPos(p.m), r: 4.5, fill: "#059669" }));
+      svg.appendChild(sel("circle", { cx: x, cy: yPos(p.b), r: 4.5, fill: "#2563EB" }));
+      const lbl = sel("text", { x, y: H - 10, "text-anchor": "middle", fill: "currentColor", "fill-opacity": "0.7", "font-size": "11" });
       lbl.textContent = p.d;
       svg.appendChild(lbl);
     });
@@ -392,99 +496,187 @@
     wrap.appendChild(svg);
   }
 
-  function renderList(targetId, items) {
-    const wrap = document.getElementById(targetId);
-    wrap.textContent = "";
-    items.forEach(h => {
-      const row = document.createElement("div");
-      row.className = "h-row";
+  function renderBoardRow(item, pending) {
+    const row = el("div", "lb-row");
+    if (!pending) {
+      const rank = el("span", "lb-rank" + (item.rank === 1 ? " top" : ""), String(item.rank));
+      row.appendChild(rank);
+    } else {
+      const rank = el("span", "lb-rank", "·");
+      row.appendChild(rank);
+    }
+    const who = el("div", "lb-who");
+    const nm = el("div", "lb-name");
+    const dot = el("span", "lb-dot");
+    dot.style.background = item.color;
+    nm.appendChild(dot);
+    nm.appendChild(document.createTextNode(item.name));
+    who.appendChild(nm);
+    who.appendChild(el("div", "lb-sub", item.sub));
+    row.appendChild(who);
 
-      const left = document.createElement("div");
-      left.className = "h-left";
-      const name = document.createElement("div");
-      name.className = "h-name";
-      name.textContent = h.name + " ";
-      const tag = document.createElement("span");
-      tag.className = "h-mkt";
-      tag.textContent = h.mkt;
-      name.appendChild(tag);
-      const meta = document.createElement("div");
-      meta.className = "h-meta";
-      meta.textContent = `${h.qty} · 평단 ${h.avg} → ${h.cur}`;
-      left.appendChild(name);
-      left.appendChild(meta);
-      if (h.target) {
-        const tgt = document.createElement("div");
-        tgt.className = "h-meta";
-        tgt.style.color = "var(--blue)";
-        tgt.style.marginTop = "2px";
-        tgt.textContent = h.target;
-        left.appendChild(tgt);
-      }
+    const val = el("div", "lb-val");
+    val.appendChild(el("div", "lb-num", item.num));
+    const pctCls = item.dir > 0 ? "t-pos" : item.dir < 0 ? "t-neg" : "t-flat";
+    val.appendChild(el("div", "lb-pct " + pctCls, item.pct));
+    row.appendChild(val);
+    return row;
+  }
 
-      const right = document.createElement("div");
-      right.className = "h-right";
-      const ev = document.createElement("div");
-      ev.className = "h-eval";
-      ev.textContent = h.eval.toLocaleString("ko-KR") + "원";
-      const pnl = document.createElement("div");
-      pnl.className = "h-pnl " + (h.pnl > 0 ? "t-pos" : h.pnl < 0 ? "t-neg" : "t-flat");
+  function renderBoard() {
+    const a = document.getElementById("lb-active");
+    LB_ACTIVE.forEach(it => a.appendChild(renderBoardRow(it, false)));
+    const p = document.getElementById("lb-pending");
+    LB_PENDING.forEach(it => p.appendChild(renderBoardRow(it, true)));
+  }
+
+  function renderHoldingRow(h) {
+    const row = el("div", "h-row");
+    const left = el("div", "h-left");
+    const name = el("div", "h-name");
+    name.appendChild(document.createTextNode(h.name + " "));
+    name.appendChild(el("span", "h-mkt", h.mkt));
+    left.appendChild(name);
+    if (h.qty !== undefined) {
+      left.appendChild(el("div", "h-meta", `${h.qty} · 평단 ${h.avg} → 현재 ${h.cur}`));
+    } else {
+      left.appendChild(el("div", "h-meta", h.meta));
+    }
+    if (h.target) left.appendChild(el("div", "h-target", h.target));
+    row.appendChild(left);
+
+    const right = el("div", "h-right");
+    if (h.eval !== undefined) {
+      right.appendChild(el("div", "h-eval", h.eval.toLocaleString("ko-KR") + "원"));
       const sign = h.pnl > 0 ? "+" : "";
-      pnl.textContent = `${sign}${h.pnl.toLocaleString("ko-KR")}원 (${sign}${h.pct.toFixed(2)}%)`;
-      right.appendChild(ev);
-      right.appendChild(pnl);
+      const cls = h.pnl > 0 ? "t-pos" : h.pnl < 0 ? "t-neg" : "t-flat";
+      right.appendChild(el("div", "h-pnl " + cls, `${sign}${h.pnl.toLocaleString("ko-KR")}원 (${sign}${h.pct.toFixed(2)}%)`));
+    } else {
+      right.appendChild(el("div", "h-eval", h.right));
+      if (h.rightSub) right.appendChild(el("div", "h-pnl t-flat", h.rightSub));
+    }
+    row.appendChild(right);
+    return row;
+  }
 
+  function renderParticipantCard(p) {
+    const card = el("section", "card p-card");
+
+    const head = el("div", "p-head");
+    const mark = el("span", "p-mark", p.mark);
+    mark.style.background = p.color;
+    head.appendChild(mark);
+    const idBox = el("div", "p-id");
+    const nameRow = el("div", "p-name-row");
+    const nm = el("h2", "p-name", p.name);
+    nameRow.appendChild(nm);
+    nameRow.appendChild(el("span", "pill " + p.pill.cls, p.pill.text));
+    idBox.appendChild(nameRow);
+    idBox.appendChild(el("div", "p-sub", `${p.channels} · ${p.status}`));
+    head.appendChild(idBox);
+    card.appendChild(head);
+
+    const tot = el("div", "p-total");
+    tot.appendChild(el("span", "p-num", p.total));
+    const dcls = p.dir > 0 ? "t-pos" : p.dir < 0 ? "t-neg" : "t-flat";
+    tot.appendChild(el("span", "p-delta " + dcls, p.delta));
+    card.appendChild(tot);
+
+    if (p.mix) {
+      const bar = el("div", "mix-bar");
+      p.mix.forEach(seg => {
+        const s = el("div", "mix-seg");
+        s.style.width = seg.pct + "%";
+        s.style.background = seg.color;
+        bar.appendChild(s);
+      });
+      card.appendChild(bar);
+      const labels = el("div", "mix-labels");
+      p.mix.forEach(seg => labels.appendChild(el("span", "", seg.label)));
+      card.appendChild(labels);
+    }
+
+    const list = el("div", "h-list");
+    p.holdings.forEach(h => list.appendChild(renderHoldingRow(h)));
+    card.appendChild(list);
+
+    const cash = el("div", "cash-row");
+    cash.appendChild(el("span", "", p.cash.label));
+    cash.appendChild(el("strong", "", p.cash.value));
+    card.appendChild(cash);
+
+    if (p.note) card.appendChild(el("div", "note-box", p.note));
+    return card;
+  }
+
+  function renderParticipants() {
+    const wrap = document.getElementById("participant-cards");
+    PARTICIPANTS.forEach(p => wrap.appendChild(renderParticipantCard(p)));
+  }
+
+  function renderBuyCandidates() {
+    const wrap = document.getElementById("bern-buy-candidates");
+    BERN_BUY_CANDIDATES.forEach(c => {
+      const row = el("div", "h-row");
+      const left = el("div", "h-left");
+      const name = el("div", "h-name");
+      name.appendChild(document.createTextNode(c.name + " "));
+      name.appendChild(el("span", "h-mkt", c.mkt));
+      left.appendChild(name);
+      left.appendChild(el("div", "h-meta", c.note));
       row.appendChild(left);
+      const right = el("div", "h-right");
+      const t = el("div", "h-eval");
+      t.style.color = "var(--blue)";
+      t.textContent = "목표 " + c.target;
+      right.appendChild(t);
+      right.appendChild(el("div", "h-pnl t-flat", "현재 " + c.cur));
       row.appendChild(right);
       wrap.appendChild(row);
     });
   }
 
-  function renderBuyCandidates(targetId, items) {
-    const wrap = document.getElementById(targetId);
-    if (!wrap) return;
-    wrap.textContent = "";
-    items.forEach(c => {
-      const row = document.createElement("div");
-      row.className = "h-row";
-
-      const left = document.createElement("div");
-      left.className = "h-left";
-      const name = document.createElement("div");
-      name.className = "h-name";
-      name.textContent = c.name + " ";
-      const tag = document.createElement("span");
-      tag.className = "h-mkt";
-      tag.textContent = c.mkt;
-      name.appendChild(tag);
-      const meta = document.createElement("div");
-      meta.className = "h-meta";
-      meta.textContent = c.note;
+  function renderMuseTargets() {
+    const wrap = document.getElementById("muse-targets");
+    wrap.appendChild(el("div", "lb-group", "매도 목표 (각 보유분의 1/3 분할)"));
+    MUSE_SELL_TARGETS.forEach(t => {
+      const row = el("div", "h-row");
+      const left = el("div", "h-left");
+      const name = el("div", "h-name");
+      name.appendChild(document.createTextNode(t.name + " "));
+      name.appendChild(el("span", "h-mkt", `${t.sym} · ${t.mkt}`));
       left.appendChild(name);
-      left.appendChild(meta);
-
-      const right = document.createElement("div");
-      right.className = "h-right";
-      const ev = document.createElement("div");
-      ev.className = "h-eval";
-      ev.style.color = "var(--blue)";
-      ev.textContent = "목표 " + c.target;
-      const cur = document.createElement("div");
-      cur.className = "h-pnl t-flat";
-      cur.textContent = "현재 " + c.cur;
-      right.appendChild(ev);
-      right.appendChild(cur);
-
       row.appendChild(left);
+      const right = el("div", "h-right");
+      right.appendChild(el("div", "h-eval", t.target));
+      right.appendChild(el("div", "h-pnl t-flat", t.sub));
+      row.appendChild(right);
+      wrap.appendChild(row);
+    });
+    const g2 = el("div", "lb-group", "매수 후보 · 목표 매수가 (각 약 1,000만 원 분할)");
+    g2.style.marginTop = "8px";
+    wrap.appendChild(g2);
+    MUSE_BUY_TARGETS.forEach(t => {
+      const row = el("div", "h-row");
+      const left = el("div", "h-left");
+      const name = el("div", "h-name");
+      name.appendChild(document.createTextNode(t.name + " "));
+      name.appendChild(el("span", "h-mkt", `${t.sym} · ${t.cur}`));
+      left.appendChild(name);
+      row.appendChild(left);
+      const right = el("div", "h-right");
+      right.appendChild(el("div", "h-eval", t.target));
+      right.appendChild(el("div", "h-pnl t-flat", t.sub));
       row.appendChild(right);
       wrap.appendChild(row);
     });
   }
 
   drawChart();
-  renderList("bern-holdings", BERN_HOLDINGS);
-  renderList("muse-holdings", MUSE_HOLDINGS);
-  renderBuyCandidates("bern-buy-candidates", BERN_BUY_CANDIDATES);
+  renderBoard();
+  renderParticipants();
+  renderBuyCandidates();
+  renderMuseTargets();
 })();
 </script>
 </body>
